@@ -284,12 +284,15 @@ internal fun FileScreen(controller: NodController, opened: Artifact) {
         contentWindowInsets = WindowInsets(0),
         topBar = {
             PageBar(title, stringResource(R.string.back), controller::back) {
-                BarIcon(
-                    icon = R.drawable.ic_delete,
-                    label = stringResource(R.string.files_delete),
-                    onClick = { asking = true },
-                    enabled = known && !deleting && !saver.saving,
-                )
+                // Nod deletes only what it made or saved itself. A file the owner sent has no group and stays.
+                if (artifact.groupId.isNotBlank()) {
+                    BarIcon(
+                        icon = R.drawable.ic_delete,
+                        label = stringResource(R.string.files_delete),
+                        onClick = { asking = true },
+                        enabled = known && !deleting && !saver.saving,
+                    )
+                }
             }
         },
         snackbarHost = { NoticeHost(controller) },
@@ -353,9 +356,9 @@ internal fun FileScreen(controller: NodController, opened: Artifact) {
             onConfirm = {
                 deleting = true
                 scope.launch {
-                    controller.library.deleteArtifact(artifact.groupId.ifBlank { artifact.id }).fold(
+                    controller.library.deleteArtifact(artifact.groupId).fold(
                         onSuccess = {
-                            controller.files = controller.files?.filterNot { it.id == artifact.id || it.groupId == artifact.groupId && artifact.groupId.isNotBlank() }
+                            controller.files = controller.files?.filterNot { it.id == artifact.id || it.groupId == artifact.groupId }
                             controller.back()
                         },
                         onFailure = { error = it.message },

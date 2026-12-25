@@ -228,7 +228,7 @@ class AgentsAndLooksTest {
         assertEquals(ModelSelection(keys, "odd", "medium"), models.light)
         assertEquals("Big", models.find(models.selection)!!.second.name)
         assertNull(models.find(ModelSelection("c2", "big", "high")))
-        assertEquals(listOf("big", "odd"), HelperLogic.choices(models).map { it.second.id })
+        assertEquals(listOf("big", "odd"), HelperLogic.choices(models).flatMap { (_, models) -> models.map { it.id } })
     }
 
     @Test
@@ -276,5 +276,22 @@ class AgentsAndLooksTest {
             ),
         )
         assertEquals(listOf("s3", "s5", "s1"), HomeLogic.nextSchedules(schedules).map { it.id })
+    }
+
+    @Test
+    fun aModelThatSpeaksIsOfferedForNodsOwnChatOnly() {
+        val view = AgentParser.models(
+            JSONObject(
+                """{"connections":[
+                {"id":"$keys","provider":"openai","status":"connected","models":[
+                  {"id":"text","name":"Text","efforts":["low"]},
+                  {"id":"voice","name":"Voice","efforts":["low"],"audio":true,"textModelName":"Text"}]},
+                {"id":"other","provider":"openai","status":"connected","models":[{"id":"alone","name":"Alone","efforts":["low"],"audio":true}]}]}""",
+            ),
+        )
+        fun ids(ownChat: Boolean) = HelperLogic.choices(view, ownChat).flatMap { (_, models) -> models.map { it.id } }
+        assertEquals(listOf("text"), ids(ownChat = false))
+        assertEquals("without a text model beside it Nod refuses it", listOf("text", "voice"), ids(ownChat = true))
+        assertEquals("Text", view.connections.first().models.last().textModelName)
     }
 }

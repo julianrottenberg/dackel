@@ -24,6 +24,7 @@ import nod.client.logic.ShareRate
 import nod.client.logic.StagedFile
 import nod.client.model.ModelParser
 import nod.client.net.HttpResponse
+import nod.client.logic.QuestionAnswer
 import nod.client.net.TransportException
 import nod.client.ui.NodController
 import nod.client.ui.ReplyTarget
@@ -134,7 +135,7 @@ class WaitingTest {
         val controller = controller()
         nod.on("POST /api/messages") { throw TransportException("offline") }
         nod.on("GET /api/state") { throw TransportException("offline") }
-        controller.outbox = listOf(waiting("one"), waiting("two"))
+        controller.outbox = listOf(waiting("one").copy(clearedAt = ""), waiting("two").copy(clearedAt = ""))
         controller.sendWaiting(null)
         settle { controller.connectionState is ConnectionState.Failed && controller.outbox.all { it.failed } }
         assertEquals(listOf("one"), texts())
@@ -360,5 +361,242 @@ class WaitingTest {
         assertEquals("What does this mean?", shared.text)
         assertTrue(shared.files.isEmpty())
         assertTrue(nod.requests.isEmpty())
+    }
+
+    private fun clearedState(at: String?) = JSONObject(state(answer("a1", "2026-01-31T11:00:00Z"))).putOpt("chatClearedAt", at).toString()
+
+    @Test
+    fun aMessageFromBeforeAClearSaysSoAndIsAskedAbout() {
+        var cleared: String? = null
+        nod.on("GET /api/state") { HttpResponse(200, emptyMap(), clearedState(cleared)) }
+        nod.on("POST /api/messages") {
+            cleared = CLEARED
+            HttpResponse(409, emptyMap(), """{"error":"This message was cancelled when the chat was cleared."}""")
+        }
+        val controller = controller()
+        write(controller, "yes")
+        settle { controller.outbox.singleOrNull()?.error == context.getString(R.string.error_chat_cleared) }
+        val first = nod.sent("POST /api/messages").single()
+        assertTrue("a chat that was never cleared is named as that", first.has("chatClearedAt") && first.isNull("chatClearedAt"))
+        nod.on("POST /api/messages", "{}")
+        controller.resend(controller.outbox.single())
+        assertEquals(SecondLook.NEW_CHAT, controller.stillSend?.look)
+        controller.sendAnyway(controller.stillSend!!)
+        settle { controller.outbox.isEmpty() }
+        assertEquals(CLEARED, nod.sent("POST /api/messages").last().getString("chatClearedAt"))
+    }
+
+    @Test
+    fun whileTheMarkAfterMyOwnClearIsUnknownTheNextWordsWait() {
+        nod.on("POST /api/messages", "{}")
+        val controller = controller()
+        // Nod's new state has not arrived yet when the next words go out.
+        nod.on("GET /api/state") { throw TransportException("offline") }
+        controller.clearChat()
+        write(controller, "Hello again")
+        settle { controller.outbox.singleOrNull()?.failed == true }
+        assertEquals("only the clear went out", 1, texts().size)
+        nod.on("GET /api/state", clearedState("2026-01-31T11:58:00.123456Z"))
+        controller.refreshByHand()
+        settle { controller.connectionState is ConnectionState.Connected && !controller.refreshing }
+        controller.resend(controller.outbox.single())
+        settle { controller.outbox.isEmpty() }
+        assertEquals(CLEARED, nod.sent("POST /api/messages").last().getString("chatClearedAt"))
+    }
+
+    private fun rewritten(archive: ChatArchive, change: (JSONObject) -> Unit) {
+        val file = File(directory, "state.bin")
+        val key = File(directory, "data-key.bin").readBytes()
+        fun method(name: String, vararg types: Class<*>) = ChatArchive::class.java.getDeclaredMethod(name, *types).apply { isAccessible = true }
+        val root = method("readObject", File::class.java, ByteArray::class.java).invoke(archive, file, key) as JSONObject
+        change(root)
+        method("writeJson", File::class.java, Any::class.java, ByteArray::class.java).invoke(archive, file, root, key)
+    }
+
+    /** An archive of 0.18.0 does not say when its chat was last cleared, only when it was stored. */
+    private fun sentFromAnOldArchive(clearedAt: String?, state: (() -> HttpResponse)? = null): NodController {
+        val old = ChatArchive(directory, { it }, { it }, {}, { false }, { Instant.parse("2026-01-31T11:30:00Z") })
+        old.save(JSONObject(clearedState(null)))
+        rewritten(old) { it.getJSONObject("state").remove("chatClearedAt") }
+        nod.on("GET /api/state") { state?.invoke() ?: HttpResponse(200, emptyMap(), clearedState(clearedAt)) }
+        nod.on("POST /api/messages", "{}")
+        val settings = AppSettings(serverUrl = "https://nod.example.ts.net", token = "synthetic-test-token", keepChats = true)
+        val controller = NodController.forTest(context, settings, archive, nod.api)
+        settle { controller.storedChatsAt != null }
+        write(controller, "yes")
+        return controller
+    }
+
+    @Test
+    fun wordsUnderAnOldArchiveWaitWhenTheChatWasClearedSince() {
+        val controller = sentFromAnOldArchive(CLEARED)
+        settle { controller.outbox.singleOrNull()?.error == context.getString(R.string.error_chat_cleared) }
+        assertTrue(texts().isEmpty())
+        controller.resend(controller.outbox.single())
+        assertEquals(SecondLook.NEW_CHAT, controller.stillSend?.look)
+        controller.sendAnyway(controller.stillSend!!)
+        settle { controller.outbox.isEmpty() }
+        assertEquals(CLEARED, nod.sent("POST /api/messages").single().getString("chatClearedAt"))
+    }
+
+    @Test
+    fun wordsUnderAnOldArchiveGoOutWhenNothingWasCleared() {
+        sentFromAnOldArchive("2026-01-31T09:00:00Z")
+        settle { texts().size == 1 }
+        assertEquals("2026-01-31T09:00:00Z", nod.sent("POST /api/messages").single().getString("chatClearedAt"))
+    }
+
+    /** The app ended before Nod answered, so the message comes back from the disk. */
+    @Test
+    fun wordsUnderAnOldArchiveStillAskAfterARestart() {
+        val offline = sentFromAnOldArchive(null) { throw TransportException("offline") }
+        settle { offline.outbox.singleOrNull()?.failed == true }
+        val kept = offline.outbox.single()
+        assertNull(kept.clearedAt)
+        val disk = SealedFile(File(directory, "restart.bin"), { it }, { it })
+        OutboxStore(disk, directory).save(listOf(kept))
+        val back = OutboxStore(disk, directory).load().map { it.copy(createdAt = "2026-01-31T11:50:00Z", error = "closed") }
+        // Cleared after the chat was stored, and before the words were written.
+        nod.on("GET /api/state", clearedState("2026-01-31T11:40:00Z"))
+        val controller = controller()
+        controller.outbox = back
+        controller.resend(controller.outbox.single())
+        assertEquals(SecondLook.NEW_CHAT, controller.stillSend?.look)
+        assertTrue(texts().isEmpty())
+        controller.sendAnyway(controller.stillSend!!)
+        settle { controller.outbox.isEmpty() }
+        assertEquals("2026-01-31T11:40:00Z", nod.sent("POST /api/messages").single().getString("chatClearedAt"))
+    }
+
+    @Test
+    fun whatAnOlderVersionLeftWaitingAsksOnceTheChatWasCleared() {
+        val disk = SealedFile(File(directory, "older.bin"), { it }, { it })
+        disk.write("""[{"id":"m","text":"yes","at":"2026-01-31T11:50:00Z","thread":"t1"}]""")
+        val back = OutboxStore(disk, directory).load().single()
+        assertEquals(SecondLook.NEW_CHAT, Outbox.secondLook(back, emptyList(), "t1", noon, "2026-01-31T11:40:00Z"))
+        assertNull(Outbox.secondLook(back, emptyList(), "t1", noon, ""))
+        // Written right after the own clear, it was under no stored chat.
+        OutboxStore(disk, directory).save(listOf(waiting("n", at = "2026-01-31T11:50:00Z")))
+        assertNull(Outbox.secondLook(OutboxStore(disk, directory).load().single(), emptyList(), "t1", noon, "2026-01-31T11:40:00Z"))
+    }
+
+    @Test
+    fun onceNodNamesTheNewMarkTheNextWordsCarryIt() {
+        val controller = controller()
+        nod.on("POST /api/messages") {
+            nod.on("GET /api/state", clearedState(CLEARED))
+            HttpResponse(200, emptyMap(), "{}")
+        }
+        // Written at once, before the state from after the clear is there.
+        controller.clearChat()
+        write(controller, "Hello again")
+        settle { texts().size == 2 }
+        assertEquals(CLEARED, nod.sent("POST /api/messages").last().getString("chatClearedAt"))
+    }
+
+    @Test
+    fun afterAClearAndAResetTheMarkIsStillSent() {
+        val controller = controller()
+        nod.on("POST /api/messages") {
+            nod.on("GET /api/state", clearedState(CLEARED))
+            HttpResponse(200, emptyMap(), "{}")
+        }
+        controller.clearChat()
+        settle { controller.appState?.chatClearedAt == CLEARED }
+        // The new conversation was never cleared, like the one before the clear.
+        nod.on("GET /api/state", JSONObject(clearedState(null)).put("threadId", "t2").toString())
+        controller.refreshByHand()
+        settle { controller.appState?.threadId == "t2" }
+        write(controller, "Hello")
+        settle { texts().size == 2 }
+        val sent = nod.sent("POST /api/messages").last()
+        assertTrue(sent.has("chatClearedAt") && sent.isNull("chatClearedAt"))
+    }
+
+    @Test
+    fun aResetConversationIsNotCalledACleared() {
+        nod.on("GET /api/state", clearedState(CLEARED))
+        val controller = controller()
+        nod.on("POST /api/messages") {
+            nod.on("GET /api/state", JSONObject(clearedState(null)).put("threadId", "t2").toString())
+            HttpResponse(409, emptyMap(), """{"error":"This conversation was reset."}""")
+        }
+        write(controller, "yes")
+        settle { controller.outbox.singleOrNull()?.failed == true && controller.appState?.threadId == "t2" && !controller.refreshing }
+        assertEquals("This conversation was reset.", controller.outbox.single().error)
+    }
+
+    @Test
+    fun anAnswerFromBeforeAClearSaysSo() {
+        val question = answer("q1", "2026-01-31T11:00:00Z") { put("answerChoicesPending", true) }
+        nod.on("GET /api/state", state(question))
+        val controller = controller()
+        nod.on("POST /api/messages") {
+            nod.on("GET /api/state", clearedState(CLEARED))
+            HttpResponse(409, emptyMap(), """{"error":"This message was cancelled when the chat was cleared."}""")
+        }
+        controller.answerQuestion(controller.appState!!.messages.single(), QuestionAnswer(custom = true), "Monday", null)
+        settle { controller.notice == context.getString(R.string.error_chat_cleared) }
+        assertEquals(1, texts().size)
+    }
+
+    /** What the owner sees after a start can be hours old, so Nod has to hear which chat it was (ACT-10). */
+    @Test
+    fun wordsWrittenUnderStoredChatsNameTheClearTheseHad() {
+        archive.save(JSONObject(clearedState(CLEARED)))
+        assertEquals(CLEARED, sentFromStoredChats().getString("chatClearedAt"))
+    }
+
+    @Test
+    fun storedChatsThatWereNeverClearedSaySo() {
+        archive.save(JSONObject(clearedState(null)))
+        val sent = sentFromStoredChats()
+        assertTrue(sent.has("chatClearedAt") && sent.isNull("chatClearedAt"))
+    }
+
+    private fun sentFromStoredChats(): JSONObject {
+        nod.on("GET /api/state") { throw TransportException("offline") }
+        nod.on("POST /api/messages", "{}")
+        val settings = AppSettings(serverUrl = "https://nod.example.ts.net", token = "synthetic-test-token", keepChats = true)
+        val controller = NodController.forTest(context, settings, archive, nod.api)
+        settle { controller.storedChatsAt != null }
+        write(controller, "yes")
+        settle { texts().size == 1 }
+        return nod.sent("POST /api/messages").single()
+    }
+
+    @Test
+    fun aHelpersChatHasNoClearMark() {
+        nod.on("POST /api/messages", "{}")
+        nod.on("GET /api/state", clearedState(CLEARED))
+        val controller = controller()
+        controller.type("bot-ada", "Hi")
+        controller.send("bot-ada")
+        settle { texts().size == 1 }
+        assertFalse(nod.sent("POST /api/messages").single().has("chatClearedAt"))
+    }
+
+    @Test
+    fun whatWaitedFromBeforeAClearAsksAgain() {
+        val shown = ModelParser.parseMessages(JSONArray())
+        fun look(mark: String?, now: String, bot: String? = null) =
+            Outbox.secondLook(waiting("m").copy(clearedAt = mark, botId = bot), shown, "t1", noon, now)
+        assertEquals(SecondLook.NEW_CHAT, look("", CLEARED))
+        assertEquals("written offline, before the clear", SecondLook.NEW_CHAT, look(null, CLEARED))
+        assertNull("written offline, after the clear", look(null, "2026-01-31T11:20:00.123456Z"))
+        assertNull(look(CLEARED, CLEARED))
+        assertNull("a helper's chat is never cleared", look("", CLEARED, bot = "bot-ada"))
+    }
+
+    @Test
+    fun theClearMarkSurvivesTheEndOfTheApp() {
+        val store = OutboxStore(SealedFile(File(directory, "marks.bin"), { it }, { it }), directory)
+        val kept = listOf(waiting("a").copy(clearedAt = CLEARED), waiting("b").copy(clearedAt = ""), waiting("c"))
+        store.save(kept)
+        assertEquals(listOf(CLEARED, "", null), store.load().map { it.clearedAt })
+    }
+
+    private companion object {
+        const val CLEARED = "2026-01-31T11:58:00.123456Z"
     }
 }

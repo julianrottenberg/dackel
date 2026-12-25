@@ -27,6 +27,8 @@ data class StoredChats(
     val savedAt: String,
     val state: AppState,
     val pages: Map<String, MessagePage>,
+    /** The clear these chats had last, "" for none. Null in an archive from before the app kept it. */
+    val clearedAt: String? = null,
 )
 
 private class ArchiveLockedException : Exception()
@@ -166,6 +168,7 @@ class ChatArchive internal constructor(
             savedAt = root.optString("savedAt"),
             state = ModelParser.parseState(stateJson),
             pages = pages,
+            clearedAt = if (clean.has(CLEARED)) clean.optString(CLEARED) else null,
         )
     }
 
@@ -377,11 +380,14 @@ private fun newestAnswer(messages: JSONArray): String? = messages.objects()
 private fun parseTime(raw: String): Instant? = runCatching { OffsetDateTime.parse(raw).toInstant() }
     .recoverCatching { Instant.parse(raw) }.getOrNull()
 
+private const val CLEARED = "chatClearedAt"
+
 private fun cleanState(raw: JSONObject): JSONObject {
     val configuration = raw.optJSONObject("configuration")
     val result = JSONObject()
         .put("threadId", raw.optString("threadId"))
         .put("hasEarlierMessages", false)
+        .put(CLEARED, if (raw.isNull(CLEARED)) "" else raw.optString(CLEARED))
         .put(
             "configuration",
             JSONObject()

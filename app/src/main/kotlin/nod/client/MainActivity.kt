@@ -12,6 +12,7 @@ import nod.client.logic.PendingChat
 import nod.client.logic.PendingShare
 import nod.client.logic.PendingShortcut
 import nod.client.logic.PendingTask
+import nod.client.notify.HeldBackAlerts
 import nod.client.notify.LockedHint
 import nod.client.notify.NotificationScheduler
 import nod.client.ui.NodApp
@@ -40,6 +41,8 @@ class MainActivity : SecureActivity() {
     override fun onResume() {
         super.onResume()
         LockedHint.clearWhenUnlocked(this)
+        // Also after Android's own question and after its settings page.
+        HeldBackAlerts.showIfAllowed(this)
         takeRoutedChat()
     }
 

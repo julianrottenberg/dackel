@@ -52,6 +52,7 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
     val settingsUnavailable: Boolean get() = prepared && looks == null && testApi == null
 
     private var threadId: String? = null
+    private var clearedAt: String? = null
     private var seenMessageId: String? = null
 
     /** One id for every try of the same words, so Nod keeps one copy however often Retry is tapped. Other words are another message. */
@@ -89,6 +90,7 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
             outcome.fold(
                 onSuccess = { loaded ->
                     threadId = loaded.threadId
+                    clearedAt = loaded.clearedAt
                     seenMessageId = loaded.seenMessageId
                     chatName = loaded.chatName
                     last = loaded.last
@@ -110,6 +112,7 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
         val chatName: String = "",
         val last: ChatMessage? = null,
         val approval: Pair<ChatMessage, Approval>? = null,
+        val clearedAt: String? = null,
     )
 
     /** Reads the chat. Anything that needs more than a short reply goes to the full chat. */
@@ -133,12 +136,12 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
             QuickAction.REPLY -> if (QuickReplyLogic.needsFullChat(messages)) {
                 Loaded(Phase.OPEN_CHAT)
             } else {
-                Loaded(Phase.READY, state.threadId, seen, name, last = QuickReplyLogic.lastAnswer(messages))
+                Loaded(Phase.READY, state.threadId, seen, name, last = QuickReplyLogic.lastAnswer(messages), clearedAt = state.chatClearedAt)
             }
             QuickAction.APPROVE, QuickAction.DECLINE -> {
                 val found = QuickReplyLogic.approvalIn(messages, current.itemId)
                 val phase = if (found == null || !ChatLogic.canAnswer(found.second)) Phase.ANSWERED else Phase.READY
-                Loaded(phase, state.threadId, seen, name, approval = found)
+                Loaded(phase, state.threadId, seen, name, approval = found, clearedAt = state.chatClearedAt)
             }
         }
     }
@@ -163,18 +166,19 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
         phase = Phase.SENDING
         error = null
         val thread = threadId
+        val cleared = clearedAt
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
                     val api = api()
                     try {
-                        sendText(api, current, words, thread)
+                        sendText(api, current, words, thread, cleared)
                         null
                     } catch (failure: ApiException) {
-                        // A conversation that was reset elsewhere has a new id. The words were meant for the old
+                        // A conversation that was reset elsewhere has a new id, a cleared one a new mark. The words were meant for the old
                         // one, so the owner reads that first and taps Send once more (ACT-10).
                         if (failure.status !in setOf(400, 409)) throw failure
-                        read(current).takeIf { it.threadId != null && it.threadId != thread } ?: throw failure
+                        read(current).takeIf { it.threadId != null && (it.threadId != thread || current.botId == null && it.clearedAt != cleared) } ?: throw failure
                     }
                 }
             }
@@ -184,9 +188,10 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
                         finished(current)
                     } else {
                         threadId = moved.threadId
+                        clearedAt = moved.clearedAt
                         seenMessageId = moved.seenMessageId
                         last = moved.last
-                        error = context.getString(R.string.quick_new_chat)
+                        error = context.getString(if (moved.threadId == thread) R.string.quick_chat_cleared else R.string.quick_new_chat)
                         phase = Phase.READY
                     }
                 },
@@ -198,13 +203,14 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun sendText(api: NodApiClient, current: QuickRequest, words: String, thread: String?) {
+    private fun sendText(api: NodApiClient, current: QuickRequest, words: String, thread: String?, cleared: String?) {
         api.sendText(
             text = words,
             threadId = thread,
             botId = current.botId,
             seenMessageId = seenMessageId,
             clientMessageId = clientMessageId,
+            clearedAt = cleared,
         )
     }
 
@@ -216,6 +222,7 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
         phase = Phase.SENDING
         error = null
         val thread = threadId
+        val cleared = clearedAt
         val seen = seenMessageId ?: message.id
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
@@ -227,6 +234,7 @@ class QuickReplyModel(application: Application) : AndroidViewModel(application) 
                         threadId = thread,
                         botId = current.botId,
                         seenMessageId = seen,
+                        clearedAt = cleared,
                     )
                 }
             }

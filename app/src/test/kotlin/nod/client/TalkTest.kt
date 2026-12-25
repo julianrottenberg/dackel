@@ -1,5 +1,7 @@
 package nod.client
 
+import org.json.JSONObject
+import nod.client.model.ModelParser
 import android.Manifest
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -65,6 +67,7 @@ class TalkTest {
     }
 
     private val nod = FakeNod()
+    private val state = """{"threadId":"t1","configuration":{"llmReady":true},"turns":[],"bots":[],"messages":[]}"""
     private val engine = Engine()
     private val controller by lazy { ViewModelProvider(compose.activity)[NodController::class.java] }
     private val talk get() = controller.talk
@@ -83,7 +86,7 @@ class TalkTest {
                 }
             },
         )
-        nod.on("GET /api/state", """{"threadId":"t1","configuration":{"llmReady":true},"turns":[],"bots":[],"messages":[]}""")
+        nod.on("GET /api/state", state)
         nod.on("POST /api/messages/audio", "{}")
         compose.waitForSettings(controller)
         act {
@@ -95,6 +98,7 @@ class TalkTest {
                     listener.onInit(true)
                 }
             }
+            appState = ModelParser.parseState(JSONObject(state))
             open(Route.Chat(null))
             talk.start(null)
         }

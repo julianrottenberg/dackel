@@ -187,6 +187,8 @@ data class AppState(
     val modelAlternative: ModelAlternative? = null,
     /** A connection problem the server sees with the current model. */
     val modelIssue: ModelIssue? = null,
+    /** When Nod's own chat was last cleared. Blank for never. */
+    val chatClearedAt: String = "",
 ) {
     val pendingApprovals: List<Pair<ChatMessage, Approval>>
         get() = messages.mapNotNull { message ->
@@ -256,6 +258,7 @@ object ModelParser {
             tasks = WorkParser.parseTasks(json.optJSONArray("tasks")),
             modelAlternative = alternative,
             modelIssue = issue,
+            chatClearedAt = optText(json, "chatClearedAt"),
         )
     }
 

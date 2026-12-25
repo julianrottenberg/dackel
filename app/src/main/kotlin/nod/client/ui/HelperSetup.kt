@@ -7,11 +7,13 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import nod.client.logic.HelperLogic
 import nod.client.logic.HelperProblem
+import nod.client.model.ModelWorkspace
 import nod.client.model.Bot
 import nod.client.model.ModelConnection
 import nod.client.model.ModelSelection
 import nod.client.model.ScheduleModel
 import nod.client.net.addHelper
+import nod.client.net.ApiException
 import nod.client.net.addModelKey
 import nod.client.net.changeHelper
 import nod.client.net.chooseBackups
@@ -43,8 +45,26 @@ class ModelKeyForm {
     var key by mutableStateOf("")
     var error by mutableStateOf<String?>(null)
 
+    /** The workspaces Nod found for this key, when it needs to know which one to use. */
+    var workspaces by mutableStateOf<List<ModelWorkspace>>(emptyList())
+    var workspace by mutableStateOf("")
+
+    /** Nod could not list them, so the owner can give the id. */
+    var asksWorkspaceId by mutableStateOf(false)
+
+    val ready: Boolean
+        get() = provider != null && HelperLogic.keyFits(key) && (workspaces.isEmpty() || workspace.isNotBlank())
+
+    /** Another key or provider has other workspaces. */
+    fun forgetWorkspace() {
+        workspaces = emptyList()
+        workspace = ""
+        asksWorkspaceId = false
+    }
+
     fun wipe() {
         key = ""
+        forgetWorkspace()
     }
 }
 
@@ -91,7 +111,7 @@ class HelperSetup internal constructor(private val nod: NodController) {
             bot = bot,
             avatar = bot?.avatar ?: HelperLogic.suggestAvatar(taken, helpers.size),
             name = bot?.name ?: HelperLogic.suggestName(helpers.map { it.name }),
-            model = if (bot != null) bot.model else models.data?.selection,
+            model = if (bot != null) bot.model else models.data?.let(HelperLogic::startModel),
         )
         nod.open(Route.Setup(SetupPage.AGENT))
         if (models.data == null) models.refresh()
@@ -103,7 +123,7 @@ class HelperSetup internal constructor(private val nod: NodController) {
         val bot = form.bot
         form.error = null
         // A new helper thinks with Nod's own model unless the owner chose another.
-        if (form.model == null && bot == null) form.model = models.data?.selection
+        if (form.model == null && bot == null) form.model = models.data?.let(HelperLogic::startModel)
         form.problem = HelperLogic.problem(form.name, form.job, form.instructions, form.model, helpers, bot?.id)
         if (form.problem != null) return
         val name = HelperLogic.cleanName(form.name)
@@ -228,9 +248,12 @@ class HelperSetup internal constructor(private val nod: NodController) {
     fun saveKey() {
         val form = keyForm ?: return
         val provider = form.provider ?: return
-        if (!HelperLogic.keyFits(form.key)) return
+        if (!form.ready) return
         form.error = null
         val key = form.key.trim()
+        val workspace = form.workspace.trim()
+        var found = emptyList<ModelWorkspace>()
+        var idWanted = false
         models.change(
             key = "key",
             // Checking a key with the provider can take a while.
@@ -239,12 +262,30 @@ class HelperSetup internal constructor(private val nod: NodController) {
                 form.wipe()
                 close(SetupPage.MODEL_KEY)
             },
-            onFailed = { form.error = it },
-        ) { it.addModelKey(provider, key) }
+            onFailed = {
+                if (found.isNotEmpty()) {
+                    form.workspaces = found
+                    form.workspace = ""
+                } else {
+                    form.error = it
+                    if (idWanted && form.workspaces.isEmpty()) form.asksWorkspaceId = true
+                }
+            },
+        ) { api ->
+            try {
+                api.addModelKey(provider, key, workspace)
+            } catch (error: ApiException) {
+                found = error.workspaces
+                // Nod has no code for this, only its words.
+                idWanted = provider == ANTHROPIC && error.fromNod && "workspace id" in error.message.orEmpty().lowercase()
+                throw error
+            }
+        }
     }
 
     companion object {
         const val MAX_BACKUPS = 3
+        private const val ANTHROPIC = "anthropic"
         private const val KEY_TIMEOUT_MS = 90_000L
     }
 }

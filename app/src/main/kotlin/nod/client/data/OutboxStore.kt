@@ -28,6 +28,10 @@ class OutboxStore internal constructor(private val file: SealedFile, private val
         emptyList()
     }
 
+    private companion object {
+        const val LONG_AGO = "1970-01-01T00:00:00Z"
+    }
+
     private fun toJson(message: OutgoingMessage) = JSONObject()
         .put("id", message.clientId)
         .putOpt("bot", message.botId)
@@ -37,6 +41,8 @@ class OutboxStore internal constructor(private val file: SealedFile, private val
         .putOpt("reply", message.replyToMessageId)
         .putOpt("quote", message.replyQuote)
         .putOpt("thread", message.threadId)
+        .putOpt("cleared", message.clearedAt)
+        .put("under", message.writtenUnder.orEmpty())
         .putOpt("seen", message.seenMessageId)
         .put("answers", message.answers)
         .putOpt("sound", message.recording?.let { it.voice.toJson().put("bytes", it.dataBytes) })
@@ -72,6 +78,9 @@ class OutboxStore internal constructor(private val file: SealedFile, private val
             replyToMessageId = word("reply"),
             replyQuote = word("quote"),
             threadId = word("thread"),
+            clearedAt = if (json.has("cleared")) json.optString("cleared") else null,
+            // 0.18.0 kept neither. Its words are asked about if the chat was ever cleared.
+            writtenUnder = if (json.has("under") || json.has("cleared") || json.has("bot")) word("under") else LONG_AGO,
             seenMessageId = word("seen"),
             answers = json.optBoolean("answers"),
             recording = recording,

@@ -20,7 +20,13 @@ data class ModelChoice(
     val price: ModelPrice?,
     val free: Boolean,
     val variable: Boolean,
-)
+    /** Speaks and listens itself. Nod takes it for its own chat only, next to a text model of the same provider. */
+    val audio: Boolean = false,
+    val textModelName: String = "",
+) {
+    /** Whether Nod accepts it, for its own chat or for a helper, a schedule, a task or a backup. */
+    fun fits(ownChat: Boolean): Boolean = !audio || ownChat && textModelName.isNotBlank()
+}
 
 /** A provider Nod can reach, with the models it offers. */
 data class ModelConnection(
@@ -43,6 +49,9 @@ sealed interface ScheduleModel {
     data object Light : ScheduleModel
     data class Chosen(val selection: ModelSelection) : ScheduleModel
 }
+
+/** A part of an Anthropic account that a key can work in. */
+data class ModelWorkspace(val id: String, val name: String)
 
 /** What GET /api/models answers. */
 data class ModelsView(
@@ -77,6 +86,12 @@ object AgentParser {
             backups = objects(json.optJSONArray("backups")).mapNotNull(::selection),
             light = json.optJSONObject("light")?.let(::selection),
         )
+    }
+
+    /** Comes with the refusal of a key that belongs to more than one workspace. */
+    fun workspaces(json: JSONObject): List<ModelWorkspace> = objects(json.optJSONArray("workspaces")).mapNotNull {
+        val id = text(it, "id").ifBlank { return@mapNotNull null }
+        ModelWorkspace(id, text(it, "name").ifBlank { id })
     }
 
     fun selection(json: JSONObject): ModelSelection? {
@@ -119,6 +134,8 @@ object AgentParser {
             },
             free = owner == "free",
             variable = pricing == "variable",
+            audio = json.optBoolean("audio", false),
+            textModelName = text(json, "textModelName"),
         )
     }
 

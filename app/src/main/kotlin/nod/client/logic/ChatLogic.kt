@@ -191,6 +191,14 @@ object ChatLogic {
         }
     }
 
+    /**
+     * Names the /clear the owner's words came after, "" for none. Nod then refuses words that were meant
+     * for what a clear has removed since (ACT-10). Null leaves it out; a helper's chat has no clear.
+     */
+    fun markClear(payload: JSONObject, clearedAt: String?): JSONObject = payload.apply {
+        if (clearedAt != null && !has("botId")) put("chatClearedAt", clearedAt.ifEmpty { JSONObject.NULL })
+    }
+
     /** The message part of a voice message. Nod fills in the text once it has written it down. */
     fun recordingPayload(
         threadId: String,

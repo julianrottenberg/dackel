@@ -402,6 +402,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                 stored.pages.forEach { (key, page) -> put(key, ChatPage(page.messages, page.hasMore)) }
             }
             storedChatsAt = stored.savedAt
+            storedClear = stored.clearedAt
         }
         // The owner chose to start in Nod's chat. Back leads to the chat list as always.
         if (!sampleMode && current.isValid() && current.startPage == StartPage.NOD && stack == listOf(Route.Chats)) {
@@ -476,10 +477,14 @@ class NodController(application: Application) : AndroidViewModel(application) {
         } else {
             appState?.bots?.firstOrNull { it.id == botId }?.name?.trim().orEmpty().ifBlank { text(R.string.helper_default) }
         }
+        voice.makeRoomForSound()
         reader.start(message.id, DraftStore.chatKey(botId), speaker, spoken)
     }
 
     fun stopReading() = reader.stop()
+
+    /** The one sound file that may play now. A player that finds another one here pauses. */
+    var sounding by mutableStateOf<Any?>(null)
 
     /** Each speech service has voices of its own, so the ones chosen before no longer count. */
     fun chooseSpeechService(name: String) {
@@ -794,6 +799,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
 
     internal fun show(state: AppState, botId: String?, page: MessagePage?, sentBefore: Set<String>) {
         liveAnswered = true
+        answersSeen++
         storedChatsAt = null
         if (appState != null && appState?.threadId != state.threadId) {
             // A new conversation. Nothing of the old one can be continued or answered.
@@ -801,6 +807,8 @@ class NodController(application: Application) : AndroidViewModel(application) {
             live = LiveState()
             replies.clear()
         }
+        // Named now. From here on a mark that looks like the old one is a real one again, as after a reset.
+        if (markBeforeClear != state.chatClearedAt) markBeforeClear = null
         val next = pages.toMutableMap()
         next.merge(null, state.messages, state.hasEarlierMessages)
         if (botId != null && page != null) next.merge(botId, page.messages, page.hasMore)
@@ -813,7 +821,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
         pages = next
         appState = state
         activity = state.activity
-        live = LiveStream.settle(live, stored, state.turns)
+        live = LiveStream.settle(live, stored, state.turns, state.chatClearedAt)
         outbox = Outbox.settle(outbox, stored).filterNot { it.clientId in sentBefore }
         delivered -= sentBefore
         if (seenLoaded) {
@@ -1077,6 +1085,9 @@ class NodController(application: Application) : AndroidViewModel(application) {
     }
 
     internal fun forgetServer() {
+        markBeforeClear = null
+        storedClear = null
+        clearId = null
         clearArchive()
         talk.stop()
         LiveTask.unfollow(context)
@@ -1498,6 +1509,18 @@ class NodController(application: Application) : AndroidViewModel(application) {
     /** The same number until Nod has said yes. A second try after a lost answer clears nothing new. */
     private var clearId: String? = null
 
+    /** The clear mark from before the owner's own /clear. Until Nod names the new one, none is known. */
+    private var markBeforeClear: String? = null
+
+    /** Counts the answers of Nod that reached the screen. */
+    private var answersSeen = 0
+
+    /** The clear mark of the stored chats. Words written under them belong to that chat, not to the one Nod has by now. */
+    private var storedClear: String? = null
+
+    private fun clearMark(): String? =
+        if (storedChatsAt != null) storedClear else appState?.chatClearedAt?.takeIf { it != markBeforeClear }
+
     /** It goes out now or not at all: a stored "/clear" could wipe a later conversation. */
     fun clearChat() {
         clearAsked = false
@@ -1507,6 +1530,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
         val id = clearId ?: ChatLogic.newClientMessageId().also { clearId = it }
         type(null, "")
         if (sampleMode) return
+        markBeforeClear = appState?.chatClearedAt
         viewModelScope.launch {
             // After what the owner sent before it, never past it.
             val failure = sendLock.withLock { guarded { runningApi().sendText(CLEAR, threadId = threadId, clientMessageId = id) } }.exceptionOrNull()
@@ -1515,6 +1539,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                 // What it would have replied to is behind the cut.
                 replies.remove(key)
             } else {
+                markBeforeClear = null
                 if (inputs[key].isNullOrBlank()) type(null, CLEAR)
                 notice = friendly(failure)
             }
@@ -1586,7 +1611,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
         if (refusedWhileStored()) return
         val look = messages.firstNotNullOfOrNull {
             val shown = pages[DraftStore.chatKey(it.botId)]?.messages.orEmpty()
-            Outbox.secondLook(it, shown, appState?.threadId, Instant.ofEpochMilli(clock()))
+            Outbox.secondLook(it, shown, appState?.threadId, Instant.ofEpochMilli(clock()), appState?.chatClearedAt.orEmpty())
         }
         val asked = StillSend(messages, look ?: return sendAll(messages))
         stillSend = asked
@@ -1598,7 +1623,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
         // The owner has now seen what is there, and sends the words as a message, not as the answer to a question (ACT-10).
         sendAll(
             asked.messages.map {
-                val sent = it.copy(threadId = now, seenMessageId = newestAnswer(it.botId), answers = false)
+                val sent = it.copy(threadId = now, clearedAt = clearMark(), writtenUnder = null, seenMessageId = newestAnswer(it.botId), answers = false)
                 // Nod would hand a reply to the question it names, also without the mark of an answer.
                 val target = pages[DraftStore.chatKey(it.botId)]?.messages.orEmpty().firstOrNull { shown -> shown.id == it.replyToMessageId }
                 val plain = it.answers || target == null || target.isQuestion || target.approval?.isPending == true
@@ -1644,13 +1669,14 @@ class NodController(application: Application) : AndroidViewModel(application) {
         val answers = storedChatsAt == null && message.text.isNotBlank() && message.recording == null &&
             pages[DraftStore.chatKey(message.botId)]?.messages.orEmpty().any { it.id == message.replyToMessageId && it.answerChoicesPending }
         outbox = outbox.filterNot { it.clientId == message.clientId } +
-            message.copy(threadId = appState?.threadId, seenMessageId = newestAnswer(message.botId), answers = answers)
+            message.copy(threadId = appState?.threadId, clearedAt = clearMark(), writtenUnder = storedChatsAt, seenMessageId = newestAnswer(message.botId), answers = answers)
         if (sampleMode) return
         viewModelScope.launch { sendLock.withLock { deliver(message) } }
     }
 
     private suspend fun deliver(queued: OutgoingMessage) {
-        val message = outbox.firstOrNull { it.clientId == queued.clientId } ?: return
+        var message = outbox.firstOrNull { it.clientId == queued.clientId } ?: return
+        if (message.botId == null && message.clearedAt == null) message = marked(message) ?: return
         // A conversation that was reset elsewhere has a new id. Then the owner is asked again before the next try.
         val failure = attempt(message).exceptionOrNull()?.takeUnless { arrivedAnyway(message, it) }
         if (failure == null) {
@@ -1670,7 +1696,39 @@ class NodController(application: Application) : AndroidViewModel(application) {
             }
         }
         refreshNow()
+        // Nod refuses with the same number when the chat was cleared since. Its state tells the two apart.
+        if ((failure as? ApiException)?.status == 409 && message.botId == null && clearedSince(message.threadId, message.clearedAt)) {
+            outbox = outbox.map {
+                if (it.clientId == message.clientId) it.copy(error = text(R.string.error_chat_cleared), conflict = false) else it
+            }
+        }
     }
+
+    /**
+     * Without a clear mark Nod would take the words into whatever chat it has by now. So Nod is asked first,
+     * and where it does not answer, or cleared the chat since, the message waits for the owner (ACT-10).
+     */
+    private suspend fun marked(message: OutgoingMessage): OutgoingMessage? {
+        val before = answersSeen
+        refreshNow()
+        // It may have arrived with an earlier try.
+        if (outbox.none { it.clientId == message.clientId }) return null
+        val mark = if (answersSeen > before) appState?.chatClearedAt else null
+        val cleared = Outbox.clearedAfter(mark, message.writtenUnder)
+        val next = when {
+            mark == null -> message.copy(error = (connectionState as? ConnectionState.Failed)?.reason ?: text(R.string.error_unreachable))
+            // The mark of a chat that is gone, so the next try asks as well.
+            cleared -> message.copy(clearedAt = "", error = text(R.string.error_chat_cleared))
+            else -> message.copy(clearedAt = mark)
+        }
+        if (mark != null) markBeforeClear = null
+        outbox = outbox.map { if (it.clientId == message.clientId) next else it }
+        return next.takeUnless { it.failed }
+    }
+
+    /** The same conversation with another clear mark than [mark]. A reset one has a new id, and that is something else. */
+    private fun clearedSince(threadId: String?, mark: String?): Boolean =
+        mark != null && storedChatsAt == null && appState?.threadId == threadId && appState?.chatClearedAt != mark
 
     /** Nod may have the message although its answer got lost on the way (RES-1). */
     private suspend fun arrivedAnyway(message: OutgoingMessage, failure: Throwable): Boolean {
@@ -1695,7 +1753,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                     replyToMessageId = message.replyToMessageId,
                     replyQuote = message.replyQuote,
                 )
-                api.sendRecording(recording, payload)
+                api.sendRecording(recording, ChatLogic.markClear(payload, message.clearedAt))
             } else {
                 renewUploads(api, message.attachments)
                 api.sendText(
@@ -1709,6 +1767,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                     displayText = message.displayText,
                     attachmentIds = message.attachments.map { it.artifact.id },
                     questionAnswer = if (message.answers) QuestionAnswer(custom = true) else null,
+                    clearedAt = message.clearedAt,
                 )
             }
         }.map { }
@@ -1736,7 +1795,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
     fun answerApproval(message: ChatMessage, approved: Boolean, botId: String?) {
         val approval = message.approval ?: return
         if (!ChatLogic.canAnswer(approval)) return
-        answer(message) { api, threadId, seenMessageId ->
+        answer(message, botId) { api, threadId, seenMessageId, clearedAt ->
             api.sendApprovalAnswer(
                 approval = approval,
                 approved = approved,
@@ -1744,6 +1803,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                 threadId = threadId,
                 botId = botId,
                 seenMessageId = seenMessageId,
+                clearedAt = clearedAt,
             )
         }
     }
@@ -1756,7 +1816,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
             return
         }
         val interaction = message.interactionId?.takeIf { message.interactionOpen }
-        answer(message) { api, threadId, seenMessageId ->
+        answer(message, botId) { api, threadId, seenMessageId, clearedAt ->
             if (interaction != null && !answer.custom) {
                 api.selectInteraction(interaction, answer.choiceIds)
             } else {
@@ -1767,6 +1827,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                     threadId = threadId,
                     botId = botId,
                     seenMessageId = seenMessageId,
+                    clearedAt = clearedAt,
                 )
             }
         }
@@ -1781,7 +1842,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
         }
         // The same words again after a lost answer are the same message to Nod.
         val clientId = UUID.nameUUIDFromBytes((message.id + "\n" + text.trim()).toByteArray()).toString()
-        answer(message) { api, threadId, seenMessageId ->
+        answer(message, botId) { api, threadId, seenMessageId, clearedAt ->
             api.sendText(
                 text = text.trim(),
                 threadId = threadId,
@@ -1790,6 +1851,7 @@ class NodController(application: Application) : AndroidViewModel(application) {
                 clientMessageId = clientId,
                 replyToMessageId = message.id,
                 questionAnswer = if (message.answerChoicesPending) QuestionAnswer(custom = true) else null,
+                clearedAt = clearedAt,
             )
         }
     }
@@ -1801,20 +1863,26 @@ class NodController(application: Application) : AndroidViewModel(application) {
         return true
     }
 
-    private fun answer(message: ChatMessage, send: (NodApiClient, String?, String?) -> Unit) {
+    private fun answer(message: ChatMessage, botId: String?, send: (NodApiClient, String?, String?, String?) -> Unit) {
         if (refusedWhileStored()) return
         if (message.id.isBlank() || message.id in answering || sampleMode) return
         answering = answering + message.id
         val threadId = appState?.threadId
+        val clearedAt = clearMark()
         // A helper's question in Nod's chat can be newer than what was read of the helper's own chat.
         val seenMessageId = pages[DraftStore.chatKey(message.botId)]?.messages?.takeIf { shown -> shown.any { it.id == message.id } }
             ?.lastOrNull { it.isAssistant }?.id ?: message.id
         viewModelScope.launch {
-            guarded { send(runningApi(), threadId, seenMessageId) }.fold(
-                onSuccess = { begunAnswers.remove(message.id) },
-                onFailure = { notice = if (isClosed(it)) text(R.string.ask_closed) else friendly(it) },
-            )
+            val failure = guarded { send(runningApi(), threadId, seenMessageId, clearedAt) }.exceptionOrNull()
+            if (failure == null) {
+                begunAnswers.remove(message.id)
+            } else {
+                notice = if (isClosed(failure)) text(R.string.ask_closed) else friendly(failure)
+            }
             refreshNow()
+            if ((failure as? ApiException)?.status == 409 && botId == null && clearedSince(threadId, clearedAt)) {
+                notice = text(R.string.error_chat_cleared)
+            }
             refreshFound()
             message.botId?.takeIf { message.id in helperAsks }?.let { loadHelperAsk(it, message.id) }
             answering = answering - message.id

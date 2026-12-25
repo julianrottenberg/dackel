@@ -88,6 +88,9 @@ object NotificationLogic {
     const val MAIN_CHAT = "main"
     private const val TASK_ASK = "task-ask:"
 
+    /** Marks the id of a question that Android did not let the app show. */
+    private const val HELD = "held:"
+
     /**
      * /api/state's messages holds only the main chat (m.bot_id IS NULL in app.ts). Helper asks live in
      * `bots` (`needsYou`/`question`) and `tasks` that wait for the owner, helper replies in `bots.latestReply`.
@@ -128,6 +131,8 @@ object NotificationLogic {
                     }
                 }
                 message.id in knownMessages -> Unit
+                // It was held back as a question and is answered by now. That makes it no new message.
+                !message.isQuestion && HELD + message.id in knownMessages -> Unit
                 message.isQuestion -> {
                     if (emitted.add(keyOf(chatKey, message.id))) {
                         newItems += PendingNotification(
@@ -340,6 +345,23 @@ object NotificationLogic {
         return result
     }
 
+    /** What to remember when Android showed nothing: approvals and questions stay unseen, so a later check shows them. */
+    fun stillToShow(decision: NotificationDecision): SeenState {
+        val open = decision.items.filter { it.kind != NotificationKind.MESSAGE }
+        if (open.isEmpty()) return decision.next
+        val next = decision.next
+        val ids = open.mapTo(HashSet()) { it.id }
+        val held = open.filter { it.kind == NotificationKind.QUESTION }.groupBy({ it.chatKey }, { HELD + it.id })
+        val keys = open.mapTo(HashSet()) { it.kind to it.id }
+        return next.copy(
+            messageIds = next.messageIds - ids,
+            approvalIds = next.approvalIds - ids,
+            chatMessageIds = next.chatMessageIds.mapValues { (chat, seen) -> seen - ids + held[chat].orEmpty() },
+            chatApprovalIds = next.chatApprovalIds.mapValues { (_, seen) -> seen - ids },
+            postedItems = next.postedItems.filterNot { (it.kind to it.id) in keys },
+        )
+    }
+
     private fun snapshot(
         seen: SeenState,
         current: List<SeenEntry>,
@@ -348,7 +370,8 @@ object NotificationLogic {
         val messagesByChat = LinkedHashMap<String, LinkedHashSet<String>>()
         val approvalsByChat = LinkedHashMap<String, LinkedHashSet<String>>()
         for ((chat, ids) in seen.chatMessageIds) {
-            messagesByChat[chat] = LinkedHashSet(ids)
+            // Whatever is still open and hidden is marked anew by [stillToShow].
+            messagesByChat[chat] = ids.filterNotTo(LinkedHashSet()) { it.startsWith(HELD) }
         }
         for ((chat, ids) in seen.chatApprovalIds) {
             approvalsByChat[chat] = LinkedHashSet(ids)

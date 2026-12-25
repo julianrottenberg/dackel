@@ -127,7 +127,15 @@ object NotificationState {
     private const val KEY_LOOP_SINCE = "loop_unreachable_since"
     private const val KEY_LAST_CHECKED = "last_checked_at"
     private const val KEY_SIGN_IN_ALERT = "sign_in_alert"
+    private const val KEY_HELD_BACK = "held_back"
     private val saltLock = Any()
+
+    /** An approval or question arrived while Android allowed no notifications, and was not shown yet. */
+    fun isHeldBack(context: Context): Boolean = prefs(context).getBoolean(KEY_HELD_BACK, false)
+
+    fun setHeldBack(context: Context, held: Boolean) {
+        if (held != isHeldBack(context)) prefs(context).edit { putBoolean(KEY_HELD_BACK, held) }
+    }
 
     /** Which sign-in alert was posted last, or empty. */
     fun signInAlert(context: Context): String = prefs(context).getString(KEY_SIGN_IN_ALERT, "").orEmpty()
@@ -331,6 +339,7 @@ object NotificationPoster {
         val content = allowedContent(context, chosen)
         val withActions = actionsOverride ?: saved?.notificationActions ?: true
         var posted = 0
+        var refused = false
         val touched = LinkedHashMap<String, String>()
         for (item in decision.items) {
             val tag = tagFor(context, item.chatKey)
@@ -424,11 +433,12 @@ object NotificationPoster {
                 posted++
             } catch (_: SecurityException) {
                 // Permission was revoked between the check and notify.
+                refused = true
             }
         }
         for ((tag, chatKey) in touched) reconcileGroup(context, manager, tag, chatKey)
         if (posted > 0 && content == NotificationContent.HIDDEN) LockedHint.show(context)
-        return NotificationPostResult(posted)
+        return NotificationPostResult(posted, permissionMissing = refused)
     }
 
     /**
@@ -696,12 +706,32 @@ object NodPoller {
             false
         }
         // Written down only after it was posted: better twice than never.
-        val posted = runCatching { NotificationPoster.post(context, decision, quiet = quiet) }.isSuccess
-        if (posted && cleared == AlertStore.cleared.get()) runCatching { store.save(decision.next) }
+        val posted = runCatching { NotificationPoster.post(context, decision, quiet = quiet) }.getOrNull()
+        if (posted != null && cleared == AlertStore.cleared.get()) {
+            // What needs the owner is shown once notifications are allowed again. Messages from back then are not.
+            val next = if (posted.permissionMissing) NotificationLogic.stillToShow(decision) else decision.next
+            runCatching { store.save(next) }
+            NotificationState.setHeldBack(context, posted.permissionMissing && next != decision.next)
+        }
         LockedHint.clearWhenUnlocked(context)
         // Only after a full, successful /api/state answer. Failed polls never touch the shade.
         runCatching { NotificationPoster.withdraw(context, decision.withdraw) }
         decision
+    }
+}
+
+/** Shows what waited for the permission as soon as the app is back in front, not only with the next check. */
+object HeldBackAlerts {
+    fun showIfAllowed(context: Context, poll: (Context) -> Unit = ::check): Thread? {
+        val allowed = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!allowed || !NotificationState.isHeldBack(context)) return null
+        val app = context.applicationContext
+        return Thread { runCatching { poll(app) } }.also { it.start() }
+    }
+
+    private fun check(context: Context) {
+        val settings = SettingsStore(context).load() ?: return
+        if (settings.notificationMode != NotificationMode.OFF) NodPoller.poll(context, settings, NodWidget.round)
     }
 }
 

@@ -113,6 +113,22 @@ class LiveChatTest {
     }
 
     @Test
+    fun aClearedChatLeavesNoAnswerBehind() {
+        val turns = listOf(Turn("t1", "succeeded"), Turn("t2", "running"))
+        val writing = listOf(delta("old", "s1", "t1"), delta("new", "s2", "t2"))
+            .fold(LiveState()) { state, delta -> LiveStream.apply(state, delta, "main") }
+        // The first refresh only says how things stand.
+        val before = LiveStream.settle(writing, emptyList(), turns, "2026-01-01T00:00:00Z")
+        assertEquals(listOf("s1", "s2"), before.answers.map { it.id })
+        val same = LiveStream.settle(before, emptyList(), turns, "2026-01-01T00:00:00Z")
+        assertEquals(listOf("s1", "s2"), same.answers.map { it.id })
+        val after = LiveStream.settle(same, emptyList(), turns, "2026-01-02T00:00:00Z")
+        assertEquals(listOf("s2"), after.answers.map { it.id })
+        // Known also when nothing was being written.
+        assertEquals("", LiveStream.settle(LiveState(), emptyList(), emptyList()).clearedAt)
+    }
+
+    @Test
     fun aNewStreamGoesOnWhereTheOldOneBroke() {
         val before = LiveStream.apply(LiveState(), delta("The train leaves at "), "main")
         val running = listOf(Turn("t1", "running"))

@@ -18,6 +18,10 @@ data class OutgoingMessage(
     val recording: Recording? = null,
     /** The conversation it was written in. */
     val threadId: String? = null,
+    /** The clear Nod's chat had last when it was written, "" for none. Null when that was not known. */
+    val clearedAt: String? = null,
+    /** When the chat on the screen had been stored, for words written under one whose clear mark was not known. */
+    val writtenUnder: String? = null,
     /** Null while it is on its way. */
     val error: String? = null,
     /** What the owner's bubble shows instead of the protocol word in [text]. */
@@ -38,12 +42,17 @@ enum class SecondLook { NEW_CHAT, OPEN_QUESTION, NEWER_ANSWER, OLD }
 object Outbox {
     private val OLD: Duration = Duration.ofHours(12)
 
-    fun secondLook(message: OutgoingMessage, shown: List<ChatMessage>, threadId: String?, now: Instant): SecondLook? {
+    fun secondLook(message: OutgoingMessage, shown: List<ChatMessage>, threadId: String?, now: Instant, clearedAt: String = ""): SecondLook? {
         val written = runCatching { Instant.parse(message.createdAt) }.getOrNull()
         val newer = shown.any { other ->
             other.isAssistant && written != null && runCatching { Instant.parse(other.createdAt) }.getOrNull()?.isAfter(written) == true
         }
+        val cleared = message.botId == null && when (message.clearedAt) {
+            null -> clearedAfter(clearedAt, message.writtenUnder ?: message.createdAt)
+            else -> message.clearedAt != clearedAt
+        }
         return when {
+            cleared -> SecondLook.NEW_CHAT
             message.threadId != null && !threadId.isNullOrBlank() && message.threadId != threadId -> SecondLook.NEW_CHAT
             // Written as the answer to exactly that question, it means what it says.
             shown.any { (it.isQuestion || it.approval?.isPending == true) && it.id != message.replyToMessageId } -> SecondLook.OPEN_QUESTION
@@ -51,6 +60,13 @@ object Outbox {
             written == null || Duration.between(written, now) > OLD -> SecondLook.OLD
             else -> null
         }
+    }
+
+    /** Whether the clear [mark] is younger than [time]. */
+    fun clearedAfter(mark: String?, time: String?): Boolean {
+        val cut = runCatching { Instant.parse(mark) }.getOrNull() ?: return false
+        val then = runCatching { Instant.parse(time) }.getOrNull() ?: return false
+        return cut.isAfter(then)
     }
 
     /** Nod stores a message under the id the app gave it, so a stored one leaves the outbox. */

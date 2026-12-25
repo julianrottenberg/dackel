@@ -38,6 +38,7 @@ import nod.client.model.ModelAlternative
 import nod.client.model.ModelIssue
 import nod.client.model.ModelParser
 import nod.client.model.ModelSelection
+import nod.client.model.ModelWorkspace
 import nod.client.model.BrowserState
 import nod.client.model.NodPreferences
 import nod.client.model.ScheduleModel
@@ -780,6 +781,13 @@ class ScreensTest {
         compose.onNodeWithText("OpenRouter").performClick()
         compose.runOnUiThread { helpers.keyForm?.key = "short" }
         shoot("$look-58-key-short")
+        compose.runOnUiThread {
+            helpers.keyForm?.provider = "anthropic"
+            helpers.keyForm?.key = "synthetic-key"
+            helpers.keyForm?.workspaces = listOf(ModelWorkspace("a", "Home"), ModelWorkspace("b", "Garden"))
+            helpers.keyForm?.workspace = "b"
+        }
+        shoot("$look-58-key-workspace")
         open(Route.Chats)
         compose.runOnUiThread {
             controller.settings = controller.settings?.copy(homeSchedules = true, tasksTab = false, filesTab = false)

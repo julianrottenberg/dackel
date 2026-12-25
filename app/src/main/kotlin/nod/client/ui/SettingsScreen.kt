@@ -856,7 +856,12 @@ private fun AboutPage(controller: NodController) {
         )
     }
     UpdateHint(controller)
+    SectionLabel(stringResource(R.string.whats_new))
+    Panel { Text(stringResource(R.string.whats_new_text), style = MaterialTheme.typography.bodyMedium) }
+    SectionLabel(stringResource(R.string.about_app))
     Panel { Text(stringResource(R.string.about_text), style = MaterialTheme.typography.bodyMedium) }
+    val ask = LocalLinkAsker.current
+    QuietButton(stringResource(R.string.source_code), onClick = { ask(SOURCE) })
     SectionLabel(stringResource(R.string.licences))
     Licence("Gabarito", R.raw.license_gabarito)
     Licence("Atkinson Hyperlegible Next", R.raw.license_atkinson)
@@ -868,8 +873,13 @@ private fun UpdateHint(controller: NodController) {
     val newer = controller.setup.update.newer ?: return
     Panel(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
         Text(stringResource(R.string.app_version_available, newer), style = MaterialTheme.typography.bodyMedium)
+        val ask = LocalLinkAsker.current
+        QuietButton(stringResource(R.string.app_version_get), onClick = { ask("$SOURCE/releases") }, flush = true)
     }
 }
+
+/** The public copy of the source. Its releases are the same files as the owner's own. */
+private const val SOURCE = "https://github.com/julianrottenberg/dackel"
 
 @Composable
 private fun Licence(name: String, @RawRes file: Int) {

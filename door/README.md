@@ -4,13 +4,40 @@ Stands between the phone and Nod on Nod's own server. Nod's token stays there. E
 of its own, which works for the routes in `routes.go` only and which can be revoked by itself. The
 file of phones holds hashes, never keys.
 
+## Nod's address in your tailnet
+
+The app, with or without the door, opens Nod at `https://<name>.<tailnet>.ts.net`. If your browser
+already does, go on with the next section. A Nod fresh from its installer answers to
+`http://localhost:4310` only.
+
+1. Turn on MagicDNS and HTTPS certificates in Tailscale's admin console, on the page "DNS".
+
+2. In Nod's `.env`, name the address without a path or a slash at the end:
+
+        NOD_PUBLIC_URL=https://<name>.<tailnet>.ts.net
+
+   Start Nod again the way you installed it: `sh install.sh` for a bundle,
+   `docker compose up -d --build --wait` for a source checkout. Leave out Nod's own HTTPS profile,
+   Tailscale does that part. From now on Nod answers to this address only, no longer to
+   `localhost` through a tunnel.
+
+3. Let Tailscale pass the address on to Nod:
+
+        sudo tailscale serve --bg --https=443 http://127.0.0.1:4310
+
+4. Open the address in a browser inside the tailnet and sign in with `NOD_AUTH_TOKEN` from Nod's
+   `.env`. The app asks for the same token.
+
+"This host is not permitted" means that `NOD_PUBLIC_URL` is not yet the address you opened.
+
 ## First install
 
-The server needs systemd, Tailscale with HTTPS certificates on, and Nod listening on
-`127.0.0.1:4310` with its settings in `/opt/nod/deployment/self-host/.env`. If they are elsewhere,
-change the path in `deploy/nod-door-token`.
+The server needs systemd and the address from above. Nod's settings are expected in
+`/opt/nod/deployment/self-host/.env`. If yours are elsewhere, change `settings=` in
+`deploy/nod-door-token` now, or the door will not start. The door expects Nod on port 4310.
 
-1. Build, in this folder, with Go of the version in `go.mod`:
+1. Build, in this folder, with Go of the version in `go.mod`. For a server with an ARM processor
+   write `arm64` instead of `amd64`; `uname -m` on the server says `aarch64` there:
 
         CGO_ENABLED=0 GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o nod-door .
 
@@ -18,7 +45,7 @@ change the path in `deploy/nod-door-token`.
 
         sudo useradd --system --no-create-home --shell /usr/sbin/nologin nod-door
         sudo install -m 755 nod-door /usr/local/bin/nod-door
-        sudo install -m 755 deploy/nod-door-token /usr/local/libexec/nod-door-token
+        sudo install -D -m 755 deploy/nod-door-token /usr/local/libexec/nod-door-token
         sudo install -m 644 deploy/nod-door.service /etc/systemd/system/nod-door.service
 
 3. Tell it the host name Nod answers to, the one in Nod's `NOD_PUBLIC_URL`:

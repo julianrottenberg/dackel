@@ -303,6 +303,21 @@ class LiveNodTest {
         }
         api.stopTurn(all = true)
 
+        // A clear leaves the conversation its id and gives it a mark. Words from before it are refused, later ones taken.
+        val uncleared = api.state()
+        assertEquals("", uncleared.chatClearedAt)
+        api.sendText("Not cleared yet", threadId = uncleared.threadId, clearedAt = uncleared.chatClearedAt)
+        api.sendText("/clear", threadId = uncleared.threadId)
+        val after = api.state()
+        println("cleared: ${after.chatClearedAt}")
+        assertEquals(uncleared.threadId, after.threadId)
+        assertTrue(after.chatClearedAt.isNotBlank())
+        val late = refusal("words from before the clear") { api.sendText("Too late", threadId = uncleared.threadId, clearedAt = uncleared.chatClearedAt) }
+        assertEquals(409, late.status)
+        api.sendText("Hello again", threadId = after.threadId, clearedAt = after.chatClearedAt)
+        assertEquals(listOf("/clear", "Hello again"), api.state().messages.filter { !it.isAssistant }.map { it.text })
+        api.stopTurn(all = true)
+
         // Starting over is switched off here, and the app then does not offer it
         val server = ModelParser.parseConfiguration(api.configuration())
         if (server.conversationResetEnabled) {

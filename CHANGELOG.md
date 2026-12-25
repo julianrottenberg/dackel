@@ -2,6 +2,25 @@
 
 What each release of the app brings for the person who uses it. The door is named where it changed.
 
+## 0.19.0 (code 20)
+
+New
+- Works with Nod 0.11.4.
+- About tells what is new and links to the source. The hint about a newer version has a button that opens the page with the download.
+- An Anthropic key that belongs to several workspaces can be added. The app shows them, or takes the id of one when Nod cannot list them.
+- An app with an address of its own, such as n8n, and any other app Nod signs in to, also takes a client ID made by hand. The redirect address for it is shown.
+
+Fixed
+- A message, voice message, quick reply or answer from before the chat was cleared on another device no longer ends up in the fresh chat. The app says so and asks before it sends it again. This also holds for words written while the app still shows the chats stored on the phone.
+- A question you answered while notifications were off no longer shows up later as a new message.
+- A half-written answer no longer stays in a chat that was cleared.
+- Approvals and questions that arrived while Android did not allow notifications are shown as soon as it does and the app is opened.
+- A second voice message pauses the first. Recording pauses both, and playing or reading aloud pauses a recording, so it does not end up in your voice message.
+- Models that speak themselves are no longer offered for helpers, schedules, tasks and backups, where Nod refuses them. A new helper no longer starts on one either.
+- A file you sent no longer has a delete button, because Nod cannot delete it. It always ended in an error.
+
+Door: no change to the program. Its README now begins with giving Nod an address in the tailnet and covers servers with an ARM processor.
+
 ## 0.18.0 (code 19)
 
 New

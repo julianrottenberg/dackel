@@ -25,6 +25,7 @@ import nod.client.logic.QuickReplyLogic
 import nod.client.logic.SeenState
 import nod.client.model.ChatMessage
 import nod.client.model.ModelParser
+import nod.client.net.HttpResponse
 import nod.client.notify.NotificationPoster
 import nod.client.notify.QuickReplyActivity
 import nod.client.notify.QuickReplyModel
@@ -328,7 +329,27 @@ class QuickReplyTest {
         state("[]")
         nod.on("GET /api/bots/bot-ada/messages", """{"messages":$done,"hasMore":false}""")
         open(QuickAction.APPROVE, "a1", chat = "bot-ada")
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("This was already answered.")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText("This is no longer open.")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(nod.sent("POST /api/messages").isEmpty())
+    }
+
+    @Test
+    fun wordsFromBeforeAClearWaitForASecondTap() {
+        state("""[{"id":"m1","role":"assistant","text":"Lunch at noon?"}]""")
+        nod.on("POST /api/messages") {
+            nod.on("GET /api/state", """{"threadId":"t1","chatClearedAt":"2026-01-31T11:58:00.123456Z","turns":[],"bots":[],"messages":[]}""")
+            nod.on("POST /api/messages", """{"ok":true}""")
+            HttpResponse(409, emptyMap(), """{"error":"Cancelled"}""")
+        }
+        val scenario = open(QuickAction.REPLY, "m1")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasSetTextAction()).performTextInput("Yes")
+        compose.onNodeWithText("Send").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(context.getString(R.string.quick_chat_cleared))).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(context.getString(R.string.retry)).performClick()
+        gone(scenario)
+        val (first, second) = nod.sent("POST /api/messages")
+        assertTrue(first.has("chatClearedAt") && first.isNull("chatClearedAt"))
+        assertEquals("2026-01-31T11:58:00.123456Z", second.getString("chatClearedAt"))
     }
 }

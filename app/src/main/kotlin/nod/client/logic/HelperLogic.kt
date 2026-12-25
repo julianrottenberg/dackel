@@ -2,6 +2,7 @@ package nod.client.logic
 
 import nod.client.model.Bot
 import nod.client.model.ModelChoice
+import nod.client.model.ModelConnection
 import nod.client.model.ModelSelection
 import nod.client.model.ModelsView
 
@@ -68,6 +69,9 @@ object HelperLogic {
         }
     }
 
+    /** Nod takes no longer id of a workspace. */
+    const val WORKSPACE_LIMIT = 100
+
     /** The effort to keep when the model changes: the same if the new one has it, else its middle one. */
     fun effortFor(model: ModelChoice, wanted: String?): String = when {
         model.efforts.isEmpty() -> wanted ?: "medium"
@@ -76,9 +80,23 @@ object HelperLogic {
         else -> model.efforts[model.efforts.size / 2]
     }
 
-    /** Models the owner can pick: connected ones, in the order Nod lists them. */
-    fun choices(view: ModelsView): List<Pair<String, ModelChoice>> =
-        view.connections.filter { it.connected }.flatMap { connection -> connection.models.map { connection.id to it } }
+    /** Connections with the models the owner can pick there, in the order Nod lists them. */
+    fun choices(view: ModelsView, ownChat: Boolean = false): List<Pair<ModelConnection, List<ModelChoice>>> =
+        view.connections.filter { it.connected }
+            .map { connection -> connection to connection.models.filter { it.fits(ownChat) } }
+            .filter { it.second.isNotEmpty() }
+
+    /**
+     * What a new helper starts on: Nod's own model, or the text model next to it when that one speaks itself,
+     * which Nod refuses for helpers. Null when neither fits, so the owner picks one.
+     */
+    fun startModel(view: ModelsView): ModelSelection? {
+        val own = view.selection ?: return null
+        val (connection, model) = view.find(own) ?: return own
+        if (model.fits(ownChat = false)) return own
+        val text = connection.models.firstOrNull { it.fits(ownChat = false) && it.name == model.textModelName } ?: return null
+        return ModelSelection(connection.id, text.id, effortFor(text, own.effort))
+    }
 
     /**
      * Providers that need nothing but a key. The others ask for a region, an account, a

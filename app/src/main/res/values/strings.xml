@@ -347,6 +347,7 @@
     <string name="error_token">Nod didn\'t accept the access token.</string>
     <string name="error_forbidden">Nod doesn\'t allow this.</string>
     <string name="error_not_found">Nod doesn\'t have this any more.</string>
+    <string name="error_chat_cleared">The chat was cleared before this arrived.</string>
     <string name="error_conflict">This changed in the meantime. Look again and retry.</string>
     <string name="error_too_many">Too many requests. Wait a moment.</string>
     <string name="error_not_ready">Nod isn\'t ready yet. Try again in a moment.</string>
@@ -523,6 +524,8 @@
     <string name="app_account_hint">So that you can tell accounts apart</string>
     <string name="app_client_id">Client ID</string>
     <string name="app_client_id_hint">From the app\'s settings for developers</string>
+    <string name="app_client_id_optional">Client ID (optional)</string>
+    <string name="app_client_id_optional_hint">Leave it empty and Nod registers itself</string>
     <string name="app_callback">Enter this as the redirect address</string>
 
     <string name="channels_title">Channels</string>
@@ -683,6 +686,7 @@
     <string name="model_none_connected">No model is connected. Add a key under Models first.</string>
     <string name="model_context">%1$s context</string>
     <string name="model_images">sees pictures</string>
+    <string name="model_audio">speaks and listens, text from %1$s</string>
     <string name="model_free">free</string>
     <string name="model_variable">price varies</string>
     <string name="model_price">$%1$s in, $%2$s out per million tokens</string>
@@ -698,6 +702,10 @@
     <string name="model_key_choose">Choose a provider</string>
     <string name="model_key_field">API key</string>
     <string name="model_key_hint">From the provider\'s website</string>
+    <string name="model_workspace">Workspace</string>
+    <string name="model_workspace_text">This key belongs to several workspaces. Which one should Nod use?</string>
+    <string name="model_workspace_id">Workspace ID</string>
+    <string name="model_workspace_id_hint">From the Claude Console</string>
     <string name="model_key_short">A key has at least 8 characters.</string>
     <string name="model_key_long">This is longer than any key. Check what you pasted.</string>
     <string name="home_title">Home screen</string>
@@ -752,7 +760,7 @@
     <string name="quick_reply_hint">Your reply</string>
     <string name="quick_open_chat">Open chat</string>
     <string name="quick_connecting">Connecting to Nod…</string>
-    <string name="quick_answered">This was already answered.</string>
+    <string name="quick_answered">This is no longer open.</string>
     <string name="quick_helper">Helper</string>
     <string name="notify_actions_label">Buttons on notifications</string>
     <string name="notify_actions_title">Reply and decide from notifications</string>
@@ -855,6 +863,7 @@
     <string name="write_offline">Write a message</string>
     <string name="token_still_here">This phone still holds Nod\'s own token, which opens everything. The server gave it no key of its own yet. The app keeps asking.</string>
     <string name="notify_quiet_hours_refused">Not in effect: the nod-door on your server is too old for this. Update it to 0.14.0.</string>
+    <string name="quick_chat_cleared">The chat was cleared meanwhile. If your words still fit, try again.</string>
     <string name="quick_new_chat">Nod started a new conversation meanwhile. If your words still fit, try again.</string>
     <string name="aloud_row">Speech service, voice and speed</string>
     <string name="aloud_page_text">Tap the speaker under Nod\'s newest answer, or hold any answer and choose \"Read aloud\". While it is read, a tap on a sentence goes on from there.</string>

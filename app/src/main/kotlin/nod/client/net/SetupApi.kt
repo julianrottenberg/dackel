@@ -284,8 +284,9 @@ fun NodApiClient.refreshModels(connectionId: String): ModelsView = AgentParser.m
 fun NodApiClient.removeConnection(connectionId: String): ModelsView =
     AgentParser.models(requestJson("DELETE", "/api/models/connections/" + idOf(connectionId, "connection")))
 
-fun NodApiClient.addModelKey(provider: String, key: String): ModelsView {
+fun NodApiClient.addModelKey(provider: String, key: String, workspace: String = ""): ModelsView {
     val body = JSONObject().put("provider", provider).put("key", key)
+    if (workspace.isNotBlank()) body.put("workspaceId", workspace)
     return AgentParser.models(requestJson("POST", "/api/models/keys", bytes(body)))
 }
 

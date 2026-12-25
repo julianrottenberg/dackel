@@ -158,7 +158,7 @@ private fun ModelsPage(controller: NodController, view: ModelsView) {
     NotePanel(stringResource(R.string.models_computer_note))
 
     when (picking) {
-        Picking.NOD -> ModelPicker(view, view.selection, onClose = { picking = null }) { helpers.chooseModel(it) }
+        Picking.NOD -> ModelPicker(view, view.selection, onClose = { picking = null }, ownChat = true) { helpers.chooseModel(it) }
         Picking.SCHEDULE -> ModelPicker(view, (schedule as? ScheduleModel.Chosen)?.selection, onClose = { picking = null }) {
             helpers.chooseSchedule(ScheduleModel.Chosen(it))
         }
@@ -344,6 +344,7 @@ internal fun ModelPicker(
     leaveOut: List<ModelSelection> = emptyList(),
     asUsual: String? = null,
     onAsUsual: (() -> Unit)? = null,
+    ownChat: Boolean = false,
     onPick: (ModelSelection) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -368,14 +369,14 @@ internal fun ModelPicker(
                 }
             }
         }
-        val connections = view.connections.filter { it.connected && it.models.isNotEmpty() }
+        val connections = HelperLogic.choices(view, ownChat)
         if (connections.isEmpty()) {
             SheetText { Text(stringResource(R.string.model_none_connected), style = MaterialTheme.typography.bodyMedium) }
         }
-        for (connection in connections) {
+        for ((connection, models) in connections) {
             SectionLabel(HelperLogic.providerName(connection.provider, connection.label), Modifier.padding(start = 8.dp))
             Column(Modifier.selectableGroup()) {
-                for (model in connection.models) {
+                for (model in models) {
                     if (leaveOut.any { it.connectionId == connection.id && it.modelId == model.id }) continue
                     val selected = chosen?.connectionId == connection.id && chosen.modelId == model.id
                     Row(
@@ -407,6 +408,7 @@ internal fun ModelPicker(
 private fun modelFacts(model: ModelChoice): String {
     val facts = mutableListOf<String>()
     if (model.contextWindow > 0) facts += stringResource(R.string.model_context, shortNumber(model.contextWindow))
+    if (model.audio) facts += stringResource(R.string.model_audio, model.textModelName)
     if (model.images) facts += stringResource(R.string.model_images)
     when {
         model.free -> facts += stringResource(R.string.model_free)
@@ -442,6 +444,29 @@ internal fun effortWord(effort: String): String = when (effort) {
     "xhigh" -> stringResource(R.string.effort_xhigh)
     "max" -> stringResource(R.string.effort_max)
     else -> effort
+}
+
+/** An Anthropic key can belong to several workspaces. Nod then asks which one, or for its id when it cannot list them. */
+@Composable
+private fun WorkspaceChoice(form: ModelKeyForm, enabled: Boolean) {
+    if (form.workspaces.isNotEmpty()) {
+        SectionLabel(stringResource(R.string.model_workspace))
+        Panel(Modifier.selectableGroup(), padding = PaddingValues(vertical = 6.dp)) {
+            Text(
+                text = stringResource(R.string.model_workspace_text),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            for (each in form.workspaces) PickRow(each.name, "", form.workspace == each.id, enabled) { form.workspace = each.id }
+        }
+    } else if (form.asksWorkspaceId) {
+        PlainField(
+            value = form.workspace,
+            label = stringResource(R.string.model_workspace_id),
+            hint = stringResource(R.string.model_workspace_id_hint),
+            enabled = enabled,
+        ) { form.workspace = it.take(HelperLogic.WORKSPACE_LIMIT) }
+    }
 }
 
 /** A key for a provider that needs nothing else. The page is never in a screenshot, and the key goes when it closes. */
@@ -495,12 +520,14 @@ internal fun ModelKeyScreen(controller: NodController) {
                 onChange = {
                     form.key = it
                     form.error = null
+                    form.forgetWorkspace()
                 },
             )
+            WorkspaceChoice(form, enabled = !busy)
             MainButton(
                 text = stringResource(R.string.models_add_key),
                 onClick = helpers::saveKey,
-                enabled = form.provider != null && HelperLogic.keyFits(form.key),
+                enabled = form.ready,
                 busy = busy,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -519,6 +546,7 @@ internal fun ModelKeyScreen(controller: NodController) {
                             .selectable(selected = selected, role = Role.RadioButton) {
                                 form.provider = id
                                 form.error = null
+                                form.forgetWorkspace()
                                 choosing = false
                             }
                             .heightIn(min = 52.dp)

@@ -21,6 +21,8 @@ data class LiveAnswer(
 data class LiveState(
     val answers: List<LiveAnswer> = emptyList(),
     val closed: List<String> = emptyList(),
+    /** When Nod's chat was last cleared, as the last refresh said. Blank for never, null before the first refresh. */
+    val clearedAt: String? = null,
 ) {
     fun forChat(botId: String?): List<LiveAnswer> = answers.filter { it.botId == botId && it.text.isNotBlank() }
 }
@@ -96,16 +98,20 @@ object LiveStream {
         state.copy(answers = state.answers.map { if (it.done) it else it.copy(broken = true) })
 
     /** After a refresh: whatever is stored, finished or failed is no longer live. */
-    fun settle(state: LiveState, messages: List<ChatMessage>, turns: List<Turn>): LiveState {
-        if (state.answers.isEmpty()) return state
+    fun settle(state: LiveState, messages: List<ChatMessage>, turns: List<Turn>, clearedAt: String = ""): LiveState {
+        // After a clear the stored answer never comes, so in Nod's own chat the end of the turn has to do.
+        val cleared = state.clearedAt != null && state.clearedAt != clearedAt
+        if (state.answers.isEmpty()) return if (state.clearedAt == clearedAt) state else state.copy(clearedAt = clearedAt)
         val stored = messages.mapNotNullTo(HashSet()) { it.streamId }
         val ended = turns.filter { it.status == "failed" || it.status == "cancelled" }.mapTo(HashSet()) { it.id }
+        val finished = if (cleared) turns.filter { it.status == "succeeded" }.mapTo(HashSet()) { it.id } else emptySet()
         val active = turns.filter { it.isActive }.mapTo(HashSet()) { it.id }
         val (gone, kept) = state.answers.partition {
             // The end of a broken answer may have been missed. Its turn tells.
-            it.done || it.id in stored || it.turnId in ended || (it.broken && it.turnId !in active)
+            it.done || it.id in stored || it.turnId in ended || (it.broken && it.turnId !in active) ||
+                (it.botId == null && it.turnId in finished)
         }
-        if (gone.isEmpty()) return state
-        return LiveState(kept, (state.closed + gone.map { it.id }).takeLast(CLOSED_LIMIT))
+        if (gone.isEmpty()) return state.copy(clearedAt = clearedAt)
+        return LiveState(kept, (state.closed + gone.map { it.id }).takeLast(CLOSED_LIMIT), clearedAt)
     }
 }

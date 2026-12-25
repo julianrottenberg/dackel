@@ -1,13 +1,27 @@
 package nod.client
 
+import androidx.compose.ui.test.assertIsEnabled
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import nod.client.model.Artifact
 import nod.client.model.SetupParser
 import nod.client.model.ModelParser
 import nod.client.logic.ActionFilter
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import nod.client.ui.LocalHandovers
+import nod.client.ui.rememberHandovers
+import nod.client.ui.theme.NodTheme
+import nod.client.ui.AppSignInScreen
+import nod.client.ui.FileScreen
 import android.Manifest
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import java.util.concurrent.CountDownLatch
@@ -65,6 +79,14 @@ class SetupPagesTest {
             testApi = nod.api
             settings = AppSettings(serverUrl = "https://nod.example.ts.net", token = "")
         }
+    }
+
+    /** Draws one page without the rest of the app around it. */
+    private fun page(content: @Composable () -> Unit) {
+        compose.runOnUiThread { compose.activity.setContent {
+                NodTheme { CompositionLocalProvider(LocalHandovers provides rememberHandovers(controller), content = content) }
+            } }
+        compose.waitForIdle()
     }
 
     private fun act(block: NodController.() -> Unit) {
@@ -574,5 +596,52 @@ class SetupPagesTest {
         assertEquals("Find a bus", nod.sent("PATCH /api/tasks/t1").single().getString("title"))
         act { back() }
         assertNull("nothing stays when the page is left", setup.tasks.commands.data)
+    }
+
+    @Test
+    fun anAppWithItsOwnAddressTakesAClientIdMadeByHand() {
+        nod.on("GET /api/apps/discovery/$appId", """{"name":"n8n","needsAddress":true,"catalogApp":true,"paths":[],"callbackUrl":"https://nod.example.ts.net/callback"}""")
+        nod.on("POST /api/apps/discovery/$appId/instance", """{"error":"Not reachable"}""", 400)
+        act { setup.openSetup(appId) }
+        wait { setup.signIn?.setup != null }
+        page { AppSignInScreen(controller) }
+        compose.onNodeWithText("Client ID (optional)").performScrollTo().assertExists()
+        compose.onNodeWithText("https://nod.example.ts.net/callback").performScrollTo().assertExists()
+        val form = setup.signIn!!
+        act {
+            form.address = "https://flows.example.org"
+            form.clientId = " made-by-hand "
+            setup.submitSetup()
+        }
+        wait { form.error != null }
+        assertEquals("made-by-hand", nod.sent("POST /api/apps/discovery/$appId/instance").single().getString("clientId"))
+    }
+
+    @Test
+    fun anAppThatNodSignsInToAlsoTakesAClientIdMadeByHand() {
+        nod.on("GET /api/apps/discovery/$appId", """{"name":"Garden","catalogApp":true,"paths":[{"kind":"mcp","endpoint":"https://garden.example.org/mcp","auth":"oauth"}],"callbackUrl":"https://nod.example.ts.net/callback"}""")
+        act { setup.openSetup(appId) }
+        wait { setup.signIn?.setup != null }
+        page { AppSignInScreen(controller) }
+        compose.onNodeWithText("Client ID (optional)").performScrollTo().assertExists()
+        compose.onNodeWithText("https://nod.example.ts.net/callback").performScrollTo().assertExists()
+        compose.onNodeWithText("Continue").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun aFileTheOwnerSentOffersNoDeleting() {
+        val id = "a1111111-1111-4111-8111-111111111111"
+        val group = "b1111111-1111-4111-8111-111111111111"
+        fun meta(version: String) = """{"id":"$id","name":"list.txt","mimeType":"text/plain","size":4,"url":"/api/artifacts/$id"$version}"""
+        nod.on("GET /api/artifacts/$id/metadata", meta(""))
+        val file = Artifact(id, "list.txt", "text/plain", 4, "/api/artifacts/$id")
+        page { FileScreen(controller, file) }
+        wait { nod.requests.any { it.path == "/api/artifacts/$id/metadata" } }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
+        page { }
+        nod.on("GET /api/artifacts/$id/metadata", meta(""","version":{"id":"$group","version":1,"title":"List","type":"docs"}"""))
+        page { FileScreen(controller, file) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Delete").fetchSemanticsNodes().isNotEmpty() }
     }
 }

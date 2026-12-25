@@ -4,5 +4,5 @@
 TAG=nod-v0.10.15
 COMMIT=e4e871457210910bbc1ef744b09c4a2ec7c05f13
 # The one that the app is used with. tools/test-nod/ starts this one.
-USED_TAG=nod-v0.11.3
-USED_COMMIT=e108577988f55d35132d21b7143f62a67258e578
+USED_TAG=nod-v0.11.4
+USED_COMMIT=06ac45b156f514ab4f60ff5d8f19924de22c90ce

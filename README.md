@@ -33,14 +33,15 @@ The name comes from the *Wackeldackel*, the nodding dachshund in the back window
 ## State
 
 This is a hobby project written for one person's phone and server, mostly by AI coding agents. It
-is used every day there. It has been tested on one phone and an emulator, against Nod 0.11.3.
+is used every day there. It has been tested on one phone and an emulator, against Nod 0.11.4.
 Nod changes fast, so a newer Nod can break things. There is no promise of support.
 
 ## What you need
 
 - Android 15 or newer, on arm64 or x86_64.
 - A self-hosted Nod whose address is `https://<name>.<tailnet>.ts.net`, that is, served inside
-  your tailnet with `tailscale serve`.
+  your tailnet with `tailscale serve`. [`door/README.md`](door/README.md) begins with how to get
+  there from a fresh install.
 - A Tailscale account. The app carries a Tailscale node of its own, so the Tailscale app is not
   needed.
 
@@ -54,7 +55,7 @@ certificate that signs them has this SHA-256:
 `apksigner verify --print-certs <apk>` prints it. Android refuses an update signed by anyone else.
 
 1. Recommended: install the door on Nod's server, see [`door/README.md`](door/README.md).
-2. In the app, enter Nod's address and its access token.
+2. In the app, enter Nod's address and its access token, `NOD_AUTH_TOKEN` in Nod's `.env`.
 3. Join your tailnet when the app asks.
 
 ### Why a door

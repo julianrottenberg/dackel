@@ -139,7 +139,7 @@ internal fun AgentScreen(controller: NodController) {
     val view = helpers.models.data
     // A new helper starts on Nod's own model once the models are known.
     LaunchedEffect(view) {
-        if (form.model == null && form.bot == null && view != null) form.model = view.selection
+        if (form.model == null && form.bot == null && view != null) form.model = HelperLogic.startModel(view)
     }
     var picking by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }

@@ -1,10 +1,19 @@
 package nod.client
 
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import nod.client.ui.theme.NodTheme
+import nod.client.ui.ModelKeyScreen
 import android.Manifest
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import nod.client.data.AppSettings
+import nod.client.logic.HelperLogic
 import nod.client.logic.HelperProblem
+import nod.client.model.AgentParser
 import nod.client.model.ModelParser
 import nod.client.model.ModelSelection
 import nod.client.model.ScheduleModel
@@ -74,6 +83,12 @@ class AgentsPagesTest {
                 ),
             )
         }
+    }
+
+    /** Draws one page without the rest of the app around it. */
+    private fun page(content: @Composable () -> Unit) {
+        compose.runOnUiThread { compose.activity.setContent { NodTheme(content = content) } }
+        compose.waitForIdle()
     }
 
     private fun act(block: NodController.() -> Unit) {
@@ -307,4 +322,81 @@ class AgentsPagesTest {
 
     private fun assertNotEquals(message: String, unexpected: Any?, actual: Any?) =
         org.junit.Assert.assertNotEquals(message, unexpected, actual)
+
+    @Test
+    fun aKeyOfSeveralWorkspacesAsksWhichOne() {
+        nod.on("POST /api/models/keys", """{"error":"Choose an Anthropic workspace to connect.","workspaces":[{"id":"wrkspc_a","name":"Home"},{"id":"wrkspc_b","name":"Garden"}]}""", 400)
+        openModels()
+        act { helpers.openKey() }
+        val form = helpers.keyForm!!
+        act {
+            form.provider = "anthropic"
+            form.key = "sk-made-up-key"
+            helpers.saveKey()
+        }
+        wait { form.workspaces.isNotEmpty() }
+        assertNull("a question, not an error", form.error)
+        assertFalse(form.ready)
+        act { helpers.saveKey() }
+        assertEquals(1, nod.sent("POST /api/models/keys").size)
+        page { ModelKeyScreen(controller) }
+        compose.onNodeWithText("Garden").performScrollTo().performClick()
+        nod.on("POST /api/models/keys", models)
+        act { helpers.saveKey() }
+        wait { controller.route == Route.Setup(SetupPage.MODELS) }
+        assertEquals("wrkspc_b", nod.sent("POST /api/models/keys").last().getString("workspaceId"))
+        assertTrue(form.workspaces.isEmpty())
+    }
+
+    @Test
+    fun anotherErrorOfAKeyDoesNotAskForAWorkspace() {
+        nod.on("POST /api/models/keys", """{"error":"Anthropic is unavailable right now."}""", 502)
+        openModels()
+        act { helpers.openKey() }
+        val form = helpers.keyForm!!
+        act {
+            form.provider = "anthropic"
+            form.key = "sk-made-up-key"
+            helpers.saveKey()
+        }
+        wait { form.error != null }
+        assertFalse(form.asksWorkspaceId)
+    }
+
+    @Test
+    fun aNewHelperStartsOnTheTextModelNextToASpeakingOne() {
+        val view = AgentParser.models(
+            JSONObject(models.replace("""{"id":"small",""", """{"id":"voice","name":"Voice","efforts":["low"],"audio":true,"textModelName":"Big"},{"id":"small",""")),
+        )
+        fun start(model: String, effort: String) = HelperLogic.startModel(view.copy(selection = ModelSelection(keys, model, effort)))
+        assertEquals(ModelSelection(keys, "big", "low"), start("voice", "low"))
+        assertEquals("a text model stays", ModelSelection(keys, "small", "off"), start("small", "off"))
+        val alone = view.copy(connections = view.connections.map { each -> each.copy(models = each.models.filter { it.audio }) })
+        assertNull("nothing fits, so the owner picks", HelperLogic.startModel(alone.copy(selection = ModelSelection(keys, "voice", "low"))))
+    }
+
+    @Test
+    fun aWorkspaceNodCannotFindIsTyped() {
+        nod.on("POST /api/models/keys", """{"error":"Enter its Workspace ID from the Claude Console."}""", 400)
+        openModels()
+        act { helpers.openKey() }
+        val form = helpers.keyForm!!
+        act {
+            form.provider = "anthropic"
+            form.key = "sk-made-up-key"
+        }
+        assertFalse(form.asksWorkspaceId)
+        act { helpers.saveKey() }
+        wait { form.error != null }
+        assertTrue(form.asksWorkspaceId)
+        act {
+            form.workspace = " wrkspc_c "
+            helpers.saveKey()
+        }
+        wait { nod.sent("POST /api/models/keys").size == 2 }
+        assertEquals("wrkspc_c", nod.sent("POST /api/models/keys").last().getString("workspaceId"))
+        wait { form.error != null }
+        act { form.forgetWorkspace() }
+        assertEquals("another key has other workspaces", "", form.workspace)
+    }
 }

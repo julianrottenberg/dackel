@@ -479,11 +479,14 @@ private fun SetupForm(controller: NodController, form: AppSignInForm, setup: App
             KeyField(form, field, label ?: field.ifEmpty { stringResource(R.string.app_key) }, if (field.isEmpty()) setup.keyHint else "")
         }
     }
-    if (setup.oauth && setup.needsClientId) {
+    // Most apps let Nod register itself. Where that fails, an id made there by hand does it.
+    val idNeeded = setup.oauth && setup.needsClientId
+    val byHand = !idNeeded && (setup.needsAddress || setup.oauth) && setup.callbackUrl.isNotBlank()
+    if (idNeeded || byHand) {
         PlainField(
             value = form.clientId,
-            label = stringResource(R.string.app_client_id),
-            hint = stringResource(R.string.app_client_id_hint),
+            label = stringResource(if (byHand) R.string.app_client_id_optional else R.string.app_client_id),
+            hint = stringResource(if (byHand) R.string.app_client_id_optional_hint else R.string.app_client_id_hint),
             keyboard = addressKeyboard,
             enabled = !form.working,
         ) { form.clientId = it }

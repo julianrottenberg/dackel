@@ -198,6 +198,13 @@ internal fun AudioPlayer(controller: NodController, artifact: Artifact, modifier
         }
     }
 
+    LaunchedEffect(controller.sounding) {
+        if (controller.sounding !== sound && playing) {
+            player?.pause()
+            playing = false
+        }
+    }
+
     fun toggle() {
         val ready = player
         if (ready != null) {
@@ -206,6 +213,8 @@ internal fun AudioPlayer(controller: NodController, artifact: Artifact, modifier
                 playing = false
             } else {
                 controller.stopReading()
+                controller.sounding = sound
+                controller.voice.makeRoomForSound()
                 ready.start()
                 playing = true
             }
@@ -219,6 +228,8 @@ internal fun AudioPlayer(controller: NodController, artifact: Artifact, modifier
             controller.library.downloadSound(artifact, sound).fold(
                 onSuccess = {
                     controller.stopReading()
+                    controller.sounding = sound
+                    controller.voice.makeRoomForSound()
                     val opened = runCatching {
                         MediaPlayer().apply {
                             setAudioAttributes(

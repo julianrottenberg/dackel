@@ -1,4 +1,4 @@
-# Nod's routes: those of 0.10.15 and the ones 0.11.1 to 0.11.3 added
+# Nod's routes: those of 0.10.15 and the ones 0.11.1 to 0.11.3 added; 0.11.4 added none
 DELETE /api/artifacts/:id
 DELETE /api/bots/:id
 DELETE /api/channel-settings/:provider

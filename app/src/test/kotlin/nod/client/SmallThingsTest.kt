@@ -3,6 +3,7 @@ package nod.client
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.res.Configuration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -36,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import java.util.Locale
 
 /** Text files, the eye on a secret field, pasting an address, the size of things to tap, and licences. */
 @RunWith(RobolectricTestRunner::class)
@@ -179,7 +181,27 @@ class SmallThingsTest {
         compose.waitFor { compose.onAllNodesWithText(string(R.string.browser_password_hidden_title)).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    // Licences
+    // About
+
+    @Test
+    fun aboutTellsWhatIsNewInThisVersionInBothLanguages() {
+        for (language in listOf("en", "de")) {
+            val words = compose.activity.createConfigurationContext(
+                Configuration(compose.activity.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) },
+            )
+            // Whoever raises the version writes this text anew.
+            assertTrue(language, words.getString(R.string.whats_new_text).startsWith(BuildConfig.VERSION_NAME.substringBefore('-') + "\n"))
+        }
+        act { open(Route.Page(SettingsPage.ABOUT)) }
+        compose.onNodeWithText(string(R.string.whats_new_text)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theLinkToTheSourceShowsItsWholeAddressFirst() {
+        act { open(Route.Page(SettingsPage.ABOUT)) }
+        compose.onNodeWithText(string(R.string.source_code)).performScrollTo().performClick()
+        compose.waitFor { compose.onAllNodesWithText("github.com", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
 
     @Test
     fun theLicencesAreInTheApp() {

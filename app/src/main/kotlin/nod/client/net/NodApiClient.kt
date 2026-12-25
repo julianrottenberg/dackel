@@ -10,6 +10,8 @@ import nod.client.logic.AttachmentLogic
 import nod.client.logic.ChatLogic
 import nod.client.logic.QuestionAnswer
 import nod.client.logic.SafeJson
+import nod.client.model.AgentParser
+import nod.client.model.ModelWorkspace
 import nod.client.model.AppState
 import nod.client.model.Approval
 import nod.client.model.Artifact
@@ -33,6 +35,8 @@ class ApiException(
     val code: String? = null,
     /** True when Nod wrote the message itself; the app words everything else in the owner's language. */
     val fromNod: Boolean = false,
+    /** What Nod offers to choose from when a model key needs a workspace. */
+    val workspaces: List<ModelWorkspace> = emptyList(),
 ) : Exception(message)
 
 /** Parsed once, with the server's own JSON retained for the encrypted archive. */
@@ -312,14 +316,15 @@ class NodApiClient(
         botId: String? = null,
         seenMessageId: String? = null,
         clientMessageId: String = ChatLogic.newClientMessageId(),
+        clearedAt: String? = null,
     ): JSONObject = sendMessage(
-        ChatLogic.approvalAnswerPayload(
+        ChatLogic.markClear(ChatLogic.approvalAnswerPayload(
             answer = answer,
             threadId = threadId,
             botId = botId,
             seenMessageId = seenMessageId,
             clientMessageId = clientMessageId,
-        )
+        ), clearedAt)
     )
 
     fun sendApprovalAnswer(
@@ -330,8 +335,9 @@ class NodApiClient(
         botId: String? = null,
         seenMessageId: String? = null,
         clientMessageId: String = ChatLogic.newClientMessageId(),
+        clearedAt: String? = null,
     ): JSONObject = sendMessage(
-        ChatLogic.approvalAnswerPayload(
+        ChatLogic.markClear(ChatLogic.approvalAnswerPayload(
             approval = approval,
             approved = approved,
             messageId = messageId,
@@ -339,7 +345,7 @@ class NodApiClient(
             botId = botId,
             seenMessageId = seenMessageId,
             clientMessageId = clientMessageId,
-        )
+        ), clearedAt)
     )
 
     fun sendText(
@@ -354,8 +360,9 @@ class NodApiClient(
         questionAnswer: QuestionAnswer? = null,
         cardChoice: Boolean = false,
         attachmentIds: List<String> = emptyList(),
+        clearedAt: String? = null,
     ): JSONObject = sendMessage(
-        ChatLogic.textPayload(
+        ChatLogic.markClear(ChatLogic.textPayload(
             text = text,
             threadId = threadId,
             botId = botId,
@@ -367,7 +374,7 @@ class NodApiClient(
             questionAnswer = questionAnswer,
             cardChoice = cardChoice,
             attachmentIds = attachmentIds,
-        )
+        ), clearedAt)
     )
 
     fun sendQuestionAnswer(
@@ -379,6 +386,7 @@ class NodApiClient(
         seenMessageId: String? = null,
         clientMessageId: String = ChatLogic.newClientMessageId(),
         displayText: String? = null,
+        clearedAt: String? = null,
     ): JSONObject = sendText(
         text = text,
         threadId = threadId,
@@ -388,6 +396,7 @@ class NodApiClient(
         replyToMessageId = replyToMessageId,
         displayText = displayText,
         questionAnswer = answer,
+        clearedAt = clearedAt,
     )
 
     fun sendCardChoice(
@@ -397,6 +406,7 @@ class NodApiClient(
         botId: String? = null,
         seenMessageId: String? = null,
         clientMessageId: String = ChatLogic.newClientMessageId(),
+        clearedAt: String? = null,
     ): JSONObject = sendText(
         text = text,
         threadId = threadId,
@@ -405,6 +415,7 @@ class NodApiClient(
         clientMessageId = clientMessageId,
         replyToMessageId = replyToMessageId,
         cardChoice = true,
+        clearedAt = clearedAt,
     )
 
     fun stopTurn(botId: String? = null, all: Boolean = false): JSONObject {
@@ -798,6 +809,7 @@ class NodApiClient(
         }
         var code: String? = null
         var fromNod = false
+        var workspaces = emptyList<ModelWorkspace>()
         try {
             val json = SafeJson.obj(body)
             json.optString("error", "").takeIf { it.isNotBlank() }?.let {
@@ -805,10 +817,11 @@ class NodApiClient(
                 fromNod = true
             }
             json.optString("code", "").takeIf { it.isNotBlank() }?.let { code = it.take(80) }
+            workspaces = AgentParser.workspaces(json)
         } catch (_: Exception) {
             // Keep the status-based text, never include the raw body.
         }
-        return ApiException(status, message, code, fromNod)
+        return ApiException(status, message, code, fromNod, workspaces)
     }
 
     internal fun encode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")

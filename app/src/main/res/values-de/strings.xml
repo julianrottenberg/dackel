@@ -343,6 +343,7 @@
     <string name="error_token">Nod hat das Zugriffstoken nicht angenommen.</string>
     <string name="error_forbidden">Nod erlaubt das nicht.</string>
     <string name="error_not_found">Das gibt es bei Nod nicht mehr.</string>
+    <string name="error_chat_cleared">Der Chat wurde geleert, bevor das ankam.</string>
     <string name="error_conflict">Das hat sich inzwischen geändert. Sieh noch einmal nach.</string>
     <string name="error_too_many">Zu viele Anfragen. Warte einen Moment.</string>
     <string name="error_not_ready">Nod ist noch nicht bereit. Versuch es gleich noch einmal.</string>
@@ -519,6 +520,8 @@
     <string name="app_account_hint">Damit du Konten unterscheiden kannst</string>
     <string name="app_client_id">Client-ID</string>
     <string name="app_client_id_hint">Aus den Entwicklereinstellungen der App</string>
+    <string name="app_client_id_optional">Client-ID (freiwillig)</string>
+    <string name="app_client_id_optional_hint">Leer lassen, dann meldet Nod sich selbst an</string>
     <string name="app_callback">Trag das als Weiterleitungsadresse ein</string>
 
     <string name="channels_title">Kanäle</string>
@@ -679,6 +682,7 @@
     <string name="model_none_connected">Kein Modell ist verbunden. Füg zuerst unter Modelle einen Schlüssel hinzu.</string>
     <string name="model_context">%1$s Kontext</string>
     <string name="model_images">sieht Bilder</string>
+    <string name="model_audio">spricht und hört, Text von %1$s</string>
     <string name="model_free">kostenlos</string>
     <string name="model_variable">Preis schwankt</string>
     <string name="model_price">%1$s $ rein, %2$s $ raus pro Million Tokens</string>
@@ -694,6 +698,10 @@
     <string name="model_key_choose">Anbieter wählen</string>
     <string name="model_key_field">API-Schlüssel</string>
     <string name="model_key_hint">Von der Website des Anbieters</string>
+    <string name="model_workspace">Workspace</string>
+    <string name="model_workspace_text">Dieser Schlüssel gehört zu mehreren Workspaces. Welchen soll Nod benutzen?</string>
+    <string name="model_workspace_id">Workspace-ID</string>
+    <string name="model_workspace_id_hint">Aus der Claude Console</string>
     <string name="model_key_short">Ein Schlüssel hat mindestens 8 Zeichen.</string>
     <string name="model_key_long">Das ist länger als jeder Schlüssel. Prüf, was du eingefügt hast.</string>
     <string name="home_title">Startseite</string>
@@ -748,7 +756,7 @@
     <string name="quick_reply_hint">Deine Antwort</string>
     <string name="quick_open_chat">Chat öffnen</string>
     <string name="quick_connecting">Verbinde mit Nod…</string>
-    <string name="quick_answered">Das ist schon beantwortet.</string>
+    <string name="quick_answered">Das ist nicht mehr offen.</string>
     <string name="quick_helper">Helfer</string>
     <string name="notify_actions_label">Knöpfe in Benachrichtigungen</string>
     <string name="notify_actions_title">Aus Benachrichtigungen antworten und entscheiden</string>
@@ -851,6 +859,7 @@
     <string name="write_offline">Nachricht schreiben</string>
     <string name="token_still_here">Dieses Telefon hat noch Nods eigenes Token, das alles öffnet. Der Server hat ihm noch keinen eigenen Schlüssel gegeben. Die App fragt weiter nach.</string>
     <string name="notify_quiet_hours_refused">Wirkt gerade nicht, weil nod-door auf deinem Server zu alt ist. Aktualisiere es auf 0.14.0.</string>
+    <string name="quick_chat_cleared">Der Chat wurde inzwischen geleert. Wenn deine Worte noch passen, versuch es noch einmal.</string>
     <string name="quick_new_chat">Nod hat inzwischen eine neue Unterhaltung begonnen. Wenn deine Worte noch passen, versuch es noch einmal.</string>
     <string name="aloud_row">Sprachdienst, Stimme und Tempo</string>
     <string name="aloud_page_text">Tippe auf den Lautsprecher unter Nods neuester Antwort. Oder halte eine Antwort gedrückt und wähle \"Vorlesen\". Beim Vorlesen geht es nach einem Tippen auf einen Satz von dort weiter.</string>

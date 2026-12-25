@@ -1,8 +1,8 @@
-# Nod HTTP/SSE API used by the app (v0.10.15 to v0.11.3)
+# Nod HTTP/SSE API used by the app (v0.10.15 to v0.11.4)
 
 Read from the upstream source at tag `nod-v0.10.15` (commit `e4e8714`), not guessed. The rows for
 one task and for the preferences were read from 0.11.3; the line numbers in the other rows are those
-of 0.10.15 and were not checked again.
+of 0.10.15 and were not checked again. 0.11.4 has the same routes as 0.11.3.
 Authentication on every route below is `Authorization: Bearer <token>`; the `Host` header
 must equal the server's configured `NOD_PUBLIC_URL` host (`src/server/access.ts:38-57,101-103`).
 

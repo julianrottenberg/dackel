@@ -12,6 +12,7 @@ import nod.client.logic.SeenState
 import nod.client.model.ModelParser
 import nod.client.notify.NotificationChannels
 import nod.client.notify.NotificationPoster
+import nod.client.notify.HeldBackAlerts
 import nod.client.notify.NodPoller
 import nod.client.notify.AlertStore
 import org.json.JSONObject
@@ -306,5 +307,52 @@ class NotificationWithdrawGroupTest {
         val pub = n.publicVersion!!
         assertFalse(pub.extras.getCharSequence(Notification.EXTRA_TITLE).toString().contains("Ada"))
         assertFalse(pub.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("Secret"))
+    }
+
+    @Test
+    fun aQuestionAnsweredWhileNotificationsWereOffIsNoNewMessage() {
+        val nod = FakeNod()
+        val m0 = """{"id":"m0","role":"assistant","text":"Earlier","createdAt":"2026-12-24T08:00:00Z"}"""
+        val open = """{"id":"m-q","role":"assistant","text":"Which day?","createdAt":"2026-12-24T09:01:00Z","answerChoicesPending":true}"""
+        nod.on("GET /api/state", stateJson("[$m0]"))
+        NodPoller.poll(context, nod.api, 0)
+        shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        nod.on("GET /api/state", stateJson("[$m0,$open]"))
+        repeat(2) { NodPoller.poll(context, nod.api, 1) }
+        nod.on("GET /api/state", stateJson("[$m0,${open.replace("true", "false")}]"))
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        repeat(2) { NodPoller.poll(context, nod.api, 2) }
+        assertEquals(0, childNotifications().size)
+        assertFalse("no mark stays behind", AlertStore(context).load().chatMessageIds.values.flatten().any { "held" in it })
+    }
+
+    @Test
+    fun whatStillNeedsYouIsShownOnceNotificationsAreAllowedAgain() {
+        val nod = FakeNod()
+        val m0 = """{"id":"m0","role":"assistant","text":"Earlier","createdAt":"2026-12-24T08:00:00Z"}"""
+        val idle = """[{"id":"bot-ada","name":"Ada","job":"Helps","status":"idle","question":null}]"""
+        nod.on("GET /api/state", stateJson("[$m0]", idle))
+        NodPoller.poll(context, nod.api, 0)
+        shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val ap = """{"id":"m-ap","role":"assistant","text":"","createdAt":"2026-12-24T09:00:00Z",
+            "approval":{"id":"ap-1","state":"pending","title":"Send to Ben","app":"Mail"}}"""
+        val q = """{"id":"m-q","role":"assistant","text":"Which day?","createdAt":"2026-12-24T09:01:00Z","answerChoicesPending":true}"""
+        val plain = """{"id":"m-plain","role":"assistant","text":"Plain hello","createdAt":"2026-12-24T09:06:00Z"}"""
+        val asking = """[{"id":"bot-ada","name":"Ada","job":"Helps","status":"needs_you","question":"Tea?","lastMessage":{"from":"bot","text":"Tea?","at":"2026-12-24T09:00:00Z"}}]"""
+        nod.on("GET /api/state", stateJson("[$m0,$ap,$q,$plain]", asking))
+        repeat(2) { NodPoller.poll(context, nod.api, 1) }
+        assertEquals(0, childNotifications().size)
+        assertEquals("nothing was posted", emptyList<Any>(), AlertStore(context).load().postedItems)
+
+        assertNull("still not allowed", HeldBackAlerts.showIfAllowed(context) { error("asked Nod") })
+
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        // The app comes back to the front. Nothing else has to happen on the server.
+        HeldBackAlerts.showIfAllowed(context) { NodPoller.poll(it, nod.api, 2) }!!.join(10_000)
+        assertNull("only once", HeldBackAlerts.showIfAllowed(context) { error("asked Nod") })
+        assertEquals("the approval and both questions, not the message from back then", 3, childNotifications().size)
+        NodPoller.poll(context, nod.api, 3)
+        assertEquals(3, childNotifications().size)
+        assertEquals(3, AlertStore(context).load().postedItems.size)
     }
 }

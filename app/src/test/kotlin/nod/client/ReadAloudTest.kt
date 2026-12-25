@@ -595,6 +595,32 @@ class ReadAloudTest {
         controller.reader.shutdown()
     }
 
+    /** What the phone says must not end up in the voice message. */
+    @Test
+    fun readingAloudPausesARecording() {
+        ShadowAudioRecord.setSource(
+            object : ShadowAudioRecord.AudioRecordSource {
+                override fun readInByteArray(audioData: ByteArray, offsetInBytes: Int, sizeInBytes: Int, isBlocking: Boolean): Int {
+                    Thread.sleep(20)
+                    return sizeInBytes
+                }
+            },
+        )
+        val controller = controller(FakeEngine().apply { voices = setOf(voice("en-local", "en")) })
+        val message = offered("m1", "Hello Ben.")
+        show(controller, message)
+        controller.voice.startRecording(null)
+        val recorder = controller.voice.recorder!!
+        assertTrue(recorder.running)
+        controller.readAloud(message, null)
+        val end = System.currentTimeMillis() + 5_000
+        while (recorder.running && System.currentTimeMillis() < end) Thread.sleep(10)
+        assertFalse(recorder.running)
+        assertSame("what was said is kept", recorder, controller.voice.recorder)
+        controller.voice.cancelRecording()
+        controller.reader.shutdown()
+    }
+
     @Test
     fun leavingTheChatOrTheAppStopsReading() {
         val engine = FakeEngine().apply { voices = setOf(voice("en-local", "en")) }
