@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attach_from_nod">File from Nod</string>
+    <string name="attach_to_message">Attach to a message</string>
+    <string name="share_message">Share</string>
+    <string name="share_file">Share</string>
+    <string name="share_file_fetching">Fetching…</string>
+    <string name="share_file_title">Share this file?</string>
+    <string name="share_file_text">The app you pick next gets a decrypted copy and may keep it. It can read the file for ten minutes.</string>
+    <string name="contact_mail">Mail address</string>
+    <string name="contact_phone">Phone number</string>
+    <string name="contact_bcc">Bcc</string>
+    <string name="contact_subject">Subject</string>
+    <string name="contact_body">Text</string>
+    <string name="contact_write">Write a mail</string>
+    <string name="contact_address_only">Address only</string>
+    <string name="contact_with_fields">With these fields</string>
+    <string name="contact_call">Open phone app</string>
+    <string name="contact_copy">Copy</string>
+    <string name="no_app_for_this">No app on this phone opens this.</string>
+    <string name="open_in_maps">Open in maps</string>
+    <string name="add_to_calendar">Add %1$s to the calendar</string>
+    <string name="talk_start">Talk hands-free</string>
+    <string name="talk_listening">Speak now. A pause sends it.</string>
+    <string name="talk_waiting">Waiting for the answer</string>
+    <string name="talk_reading">Reading the answer aloud</string>
+    <string name="talk_send_now">Send now</string>
+    <string name="talk_end">End</string>
+    <string name="talk_nothing_said">Nothing was said, so hands-free ended.</string>
+    <string name="talk_needs_you">Nod needs your answer on the screen, so hands-free ended.</string>
+    <string name="talk_no_answer">No answer for five minutes, so hands-free ended.</string>
+    <string name="channel_live">Followed task</string>
+    <string name="live_follow">Follow in a notification</string>
+    <string name="live_unfollow">Stop following</string>
+    <string name="live_not_allowed">Allow notifications for this app first.</string>
+    <string name="live_working">Nod is working on your task</string>
+    <string name="live_needs_you">Your task is waiting for you</string>
+    <string name="live_done">Your task is done</string>
+    <string name="live_stopped">Your task was stopped</string>
+    <string name="live_step">Step %1$d of %2$d</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_stop_title">Stop this task?</string>
+    <string name="assist_button">Assistant button</string>
+    <string name="assist_button_text">Choose Dackel as the digital assistant. Holding the power button then opens a voice message to Nod.</string>
+    <string name="assist_failed">Android has no page for this. Look for \"Digital assistant app\" in the settings.</string>
+    <string name="audio_position">Position</string>
+</resources>

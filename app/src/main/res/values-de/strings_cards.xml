@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Karten, Links und Chat -->
+    <string name="own_page_computer_only">Diese Seite von Nod gibt es nur auf dem Computer.</string>
+    <string name="approval_reason_unrequested">Deine Nachrichten und Regeln decken das nicht ab</string>
+    <string name="approval_reason_rule">Eine deiner Regeln fragt zuerst nach</string>
+    <string name="approval_reason_background">Deine Benachrichtigungsregel deckt das nicht ab</string>
+    <string name="approval_reason_schedule">Der Zeitplan deckt das nicht ab</string>
+    <string name="approval_reason_check_failed">Die Aktionsprüfung ist fehlgeschlagen</string>
+    <string name="approval_reason_answer_rejected">Die Aktionsprüfung hat keine brauchbare Antwort geliefert</string>
+    <string name="approval_approve">Zustimmen</string>
+    <string name="approval_no">Nein</string>
+    <string name="retry_turn_continue">Weiter</string>
+
+    <string name="schedule_run_failed">Ausführung fehlgeschlagen</string>
+    <string name="schedule_run_ran">Ausgeführt</string>
+    <string name="schedule_run_due">Geplant für %1$s</string>
+    <string name="schedule_run_started">Gestartet %1$s</string>
+    <string name="schedule_run_skipped">Übersprungene Ausführungen</string>
+    <string name="schedule_run_skip_stopped">Nod war aus oder im Ruhezustand</string>
+    <string name="schedule_run_skip_paused">das Modell war nach Fehlern pausiert</string>
+    <string name="schedule_run_skip_instruction">der gespeicherte Auftrag war unvollständig</string>
+    <string name="schedule_run_reason">Grund</string>
+    <string name="schedule_run_next">Nächste Ausführung: %1$s</string>
+    <string name="schedule_run_link_server">So laufen Zeitpläne immer</string>
+    <string name="schedule_run_link_models">Modelle</string>
+    <string name="schedule_run_link_usage">Verbrauch</string>
+
+    <string name="seats_recommended">Empfohlener Platz: %1$s</string>
+    <string name="seats_available">frei</string>
+    <string name="seats_unavailable">belegt</string>
+    <string name="seats_unknown">unbekannt</string>
+
+    <string name="apps_connect_hint">Nod kann diese Apps verbinden:</string>
+    <string name="apps_open">Apps öffnen</string>
+    <string name="bug_report_hint">Antworte mit \"send\", um diese Zusammenfassung mit dem Nod-Team zu teilen, oder ignoriere sie. Einen Diagnosebericht kannst du nur in Nod auf deinem Computer senden.</string>
+
+    <string name="flight_booked">Gebucht</string>
+    <string name="flight_booking_unknown">Unklar, ob gebucht</string>
+    <string name="flight_recommended">Empfohlen</string>
+    <string name="flight_reference">Buchungsnummer: %1$s</string>
+    <string name="flight_terminals">Terminal %1$s → %2$s</string>
+    <string name="journey_operated_by">Durchgeführt von %1$s</string>
+    <string name="journey_connection">Umstieg</string>
+    <string name="journey_airport_change">Flughafenwechsel</string>
+    <string name="journey_self_transfer">Eigener Umstieg mit neuem Check-in</string>
+    <string name="journey_technical_stop">Zwischenlandung</string>
+
+    <string name="booking_alternatives">Weitere Optionen</string>
+    <string name="booking_rating">Bewertung</string>
+    <string name="draft_from">Von</string>
+
+    <string name="diagram_nodes">Teile</string>
+    <string name="diagram_edges">Verbindungen</string>
+
+    <string name="reaction_remove">Reaktion %1$s entfernen</string>
+
+    <string name="model_issue_title">Deine Modellverbindung braucht Aufmerksamkeit:</string>
+    <string name="model_use">%1$s verwenden</string>
+    <string name="model_open">Modelle öffnen</string>
+    <string name="schedule_run_acted">Vielleicht ist außerhalb von Nod schon etwas passiert. Prüfe das, bevor du es noch einmal startest.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_kept">Nothing was changed. The app still uses %1$s.</string>
+    <plurals name="connect_unsent">
+        <item quantity="one">%1$d message or file has not reached Nod yet. It is deleted when you change the server. Tap again to go on.</item>
+        <item quantity="other">%1$d messages and files have not reached Nod yet. They are deleted when you change the server. Tap again to go on.</item>
+    </plurals>
+    <string name="settings_not_saved">The phone could not save this. Check whether it has free storage.</string>
+    <string name="error_peer_changed">Another computer now answers under Nod\'s name, so the app does not talk to it. If you moved Nod to a new computer, enter its token again under Settings, Connection.</string>
+    <string name="sign_out">Sign out this phone</string>
+    <string name="sign_out_text">Deletes the connection, this phone\'s key, stored chats, drafts and unsent messages, and takes the phone out of your tailnet. Everything in Nod itself stays.</string>
+    <string name="sign_out_when">Use this when the phone gets a new owner, or when you no longer want the app on it.</string>
+    <string name="sign_out_confirm">Sign out</string>
+    <string name="signed_out_untold">This phone is signed out, but it had no connection. On the server its key still counts until you remove it there, and the phone may still be listed in your tailnet.</string>
+    <string name="sign_in_expires">The Tailscale sign-in of this phone runs out on %1$s. After that the app asks you to sign in again.</string>
+    <string name="recording_resume">Continue recording</string>
+    <plurals name="waiting_to_send">
+        <item quantity="one">%1$d message not sent yet</item>
+        <item quantity="other">%1$d messages not sent yet</item>
+    </plurals>
+    <string name="send_waiting">Send now</string>
+    <string name="open_unsent">Open</string>
+    <string name="still_send_title">Still send this?</string>
+    <string name="still_send_yes">Send anyway</string>
+    <string name="still_send_new_chat">You wrote this in a conversation that has been cleared since.</string>
+    <string name="still_send_question">Nod is waiting for your decision on something. It could take this message as your answer.</string>
+    <string name="still_send_answer">Nod has written something new since. Check whether your message still fits.</string>
+    <string name="still_send_old">You wrote this more than twelve hours ago.</string>
+    <string name="ask_nod">Ask Nod</string>
+    <string name="signed_out_tailnet">This phone is signed out, but Tailscale could not be told. Remove the phone from the machines of your tailnet.</string>
+    <string name="send_as_new">Send as a new message</string>
+    <string name="settings_unreadable">The phone could not read the saved settings. Nothing was deleted. Restart the phone. If this stays, connect again.</string>
+    <string name="error_from_nod">%1$s</string>
+    <string name="files_lost">No longer attached because Android closed the app: %1$s. Attach it again if you need it.</string>
+    <string name="dismiss_hint">Dismiss</string>
+    <string name="keep_chats_offer">Read chats without a connection?</string>
+    <string name="keep_chats_offer_text">Dackel can keep the newest messages encrypted on this phone. This is off until you turn it on.</string>
+    <string name="keep_chats_offer_yes">Go to the setting</string>
+    <string name="keep_chats_offer_no">No, thanks</string>
+</resources>

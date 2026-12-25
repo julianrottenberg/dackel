@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_clean_failed">Die App kann die zusätzlichen Daten nicht aus diesem Foto nehmen. Unter „Sicherheit und Daten“ in den Einstellungen kannst du erlauben, Fotos unverändert zu schicken.</string>
+</resources>

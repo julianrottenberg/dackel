@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Zeigt, wie viele Dinge auf dich warten und wie viele Aufgaben offen sind.</string>
+    <plurals name="widget_waiting">
+        <item quantity="one">wartet auf dich</item>
+        <item quantity="other">warten auf dich</item>
+    </plurals>
+    <string name="widget_open">offene Aufgaben</string>
+    <string name="widget_not_set_up">Dackel ist noch nicht eingerichtet</string>
+    <string name="widget_no_numbers">Nod hat noch keine Zahlen</string>
+    <string name="widget_yesterday">Gestern</string>
+    <string name="widget_preview_waiting_label">warten auf dich</string>
+    <string name="widget_a11y">Nod: %1$s, %2$s</string>
+    <plurals name="widget_a11y_waiting">
+        <item quantity="one">%d wartet auf dich</item>
+        <item quantity="other">%d warten auf dich</item>
+    </plurals>
+    <plurals name="widget_a11y_open">
+        <item quantity="one">%d offene Aufgabe</item>
+        <item quantity="other">%d offene Aufgaben</item>
+    </plurals>
+    <string name="widget_settings">Widget</string>
+    <string name="widget_add">Auf den Startbildschirm legen</string>
+    <string name="widget_add_text">Zeigt, wie viele Dinge auf dich warten und wie viele Aufgaben offen sind. Nur Zahlen, kein Text.</string>
+    <string name="widget_add_failed">Dein Startbildschirm hat das Widget nicht genommen. Halte dort eine freie Stelle gedrückt und suche unter Widgets nach Dackel.</string>
+    <plurals name="widget_open_tasks">
+        <item quantity="one">offene Aufgabe</item>
+        <item quantity="other">offene Aufgaben</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen_title">Dackel ist gesperrt</string>
+    <string name="lock_screen_text">Entsperre die App, um deine Chats zu sehen.</string>
+    <string name="lock_unlock">Entsperren</string>
+</resources>

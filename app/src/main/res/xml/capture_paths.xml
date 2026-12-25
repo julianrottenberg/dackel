@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder another app may ever write to: a single photo in it, for two minutes (CON-6a). -->
+<paths>
+    <cache-path
+        name="capture"
+        path="capture/" />
+</paths>

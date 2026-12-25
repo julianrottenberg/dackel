@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pine tile with Nod's yellow speech bubble and nodding face. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/widget_mark_background"
+        android:pathData="M6,1h12a5,5 0 0 1 5,5v12a5,5 0 0 1 -5,5h-12a5,5 0 0 1 -5,-5v-12a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="@color/widget_waiting"
+        android:fillType="evenOdd"
+        android:pathData="M8,3h8a5,5 0 0 1 5,5v4a5,5 0 0 1 -5,5h-5.5l-5,4.2v-4.6a5,5 0 0 1 -2.5,-4.6v-4a5,5 0 0 1 5,-5z
+            M9,7.8a1.5,2.2 0 1 0 0,4.4a1.5,2.2 0 1 0 0,-4.4z
+            M15,7.8a1.5,2.2 0 1 0 0,4.4a1.5,2.2 0 1 0 0,-4.4z" />
+</vector>

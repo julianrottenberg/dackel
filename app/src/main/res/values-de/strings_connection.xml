@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_kept">Es wurde nichts geändert. Die App nutzt weiter %1$s.</string>
+    <plurals name="connect_unsent">
+        <item quantity="one">%1$d Nachricht oder Datei ist noch nicht bei Nod. Sie wird gelöscht, wenn du den Server wechselst. Tippe noch einmal, um fortzufahren.</item>
+        <item quantity="other">%1$d Nachrichten und Dateien sind noch nicht bei Nod. Sie werden gelöscht, wenn du den Server wechselst. Tippe noch einmal, um fortzufahren.</item>
+    </plurals>
+    <string name="settings_not_saved">Das Telefon konnte das nicht speichern. Prüfe, ob noch Speicherplatz frei ist.</string>
+    <string name="error_peer_changed">Unter Nods Namen antwortet jetzt ein anderer Rechner, deshalb spricht die App nicht mit ihm. Wenn du Nod auf einen neuen Rechner umgezogen hast, gib sein Token unter Einstellungen, Verbindung neu ein.</string>
+    <string name="sign_out">Dieses Telefon abmelden</string>
+    <string name="sign_out_text">Löscht die Verbindung, den Schlüssel dieses Telefons, gespeicherte Chats, Entwürfe und nicht gesendete Nachrichten und nimmt das Telefon aus deinem Tailnet. In Nod selbst bleibt alles erhalten.</string>
+    <string name="sign_out_when">Für den Fall, dass du das Telefon abgibst oder die App darauf nicht mehr willst.</string>
+    <string name="sign_out_confirm">Abmelden</string>
+    <string name="signed_out_untold">Das Telefon ist abgemeldet, hatte dabei aber keine Verbindung. Auf dem Server gilt sein Schlüssel weiter, bis du ihn dort entfernst. In deinem Tailnet steht das Telefon vielleicht noch in der Liste.</string>
+    <string name="sign_in_expires">Die Tailscale-Anmeldung dieses Telefons läuft am %1$s ab. Danach bittet dich die App um eine neue Anmeldung.</string>
+    <string name="recording_resume">Weiter aufnehmen</string>
+    <plurals name="waiting_to_send">
+        <item quantity="one">%1$d Nachricht noch nicht gesendet</item>
+        <item quantity="other">%1$d Nachrichten noch nicht gesendet</item>
+    </plurals>
+    <string name="send_waiting">Jetzt senden</string>
+    <string name="open_unsent">Öffnen</string>
+    <string name="still_send_title">Noch senden?</string>
+    <string name="still_send_yes">Trotzdem senden</string>
+    <string name="still_send_new_chat">Du hast das in einem Gespräch geschrieben, das inzwischen geleert wurde.</string>
+    <string name="still_send_question">Nod wartet gerade auf eine Entscheidung von dir. Es könnte diese Nachricht als deine Antwort verstehen.</string>
+    <string name="still_send_answer">Nod hat inzwischen etwas Neues geschrieben. Prüfe, ob deine Nachricht noch passt.</string>
+    <string name="still_send_old">Du hast das vor mehr als zwölf Stunden geschrieben.</string>
+    <string name="ask_nod">Nod fragen</string>
+    <string name="signed_out_tailnet">Das Telefon ist abgemeldet, aber Tailscale hat davon nichts erfahren. Entferne das Telefon in Tailscale aus der Liste deiner Geräte.</string>
+    <string name="send_as_new">Als neue Nachricht senden</string>
+    <string name="settings_unreadable">Das Telefon konnte die gespeicherten Einstellungen nicht lesen. Gelöscht wurde nichts. Starte das Telefon neu. Hilft das nicht, verbinde dich neu.</string>
+    <string name="error_from_nod">Nod meldet: %1$s</string>
+    <string name="files_lost">Nicht mehr angehängt, weil Android die App beendet hat: %1$s. Häng es bei Bedarf neu an.</string>
+    <string name="dismiss_hint">Ausblenden</string>
+    <string name="keep_chats_offer">Chats auch ohne Verbindung lesen?</string>
+    <string name="keep_chats_offer_text">Dackel kann die neuesten Nachrichten verschlüsselt auf diesem Telefon behalten. Das ist aus, bis du es einschaltest.</string>
+    <string name="keep_chats_offer_yes">Zur Einstellung</string>
+    <string name="keep_chats_offer_no">Nein, danke</string>
+</resources>

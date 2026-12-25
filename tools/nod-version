@@ -1,0 +1,8 @@
+# Two releases of Nod, read as shell by tools/fetch-nod.sh and tools/test-nod/.
+#
+# The one that the security design cites line by line. It moves only together with those citations.
+TAG=nod-v0.10.15
+COMMIT=e4e871457210910bbc1ef744b09c4a2ec7c05f13
+# The one that the app is used with. tools/test-nod/ starts this one.
+USED_TAG=nod-v0.11.3
+USED_COMMIT=e108577988f55d35132d21b7143f62a67258e578

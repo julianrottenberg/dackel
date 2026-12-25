@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_model">Model</string>
+    <string name="schedule_model_as_usual">As usual</string>
+    <string name="schedule_saved_model">The schedule was saved, but its model was not.</string>
+    <string name="schedule_model_old">This Nod cannot give one schedule its own model yet.</string>
+    <string name="schedule_saved_model_old">The schedule was saved, but this Nod cannot give it its own model yet.</string>
+    <string name="schedule_ideas">Ideas</string>
+    <string name="schedule_idea_private">Reads private things</string>
+    <string name="schedule_idea_prompt">Help me schedule this: %1$s, %2$s. Ask me one question at a time for anything you need.</string>
+    <string name="schedule_idea_prompt_no_when">Help me schedule this: %1$s. Ask me one question at a time for anything you need.</string>
+    <string name="schedule_idea_fixed_plan_title">Remind me to plan my week</string>
+    <string name="schedule_idea_fixed_plan_when">Fridays</string>
+    <string name="schedule_idea_fixed_recap_title">Recap what we worked on this week</string>
+    <string name="schedule_idea_fixed_recap_when">Fridays</string>
+    <string name="schedule_idea_fixed_news_title">Send me a short news brief on my industry</string>
+    <string name="schedule_idea_fixed_news_when">Weekdays</string>
+    <string name="schedule_idea_fixed_price_title">Watch a product\'s price and tell me when it drops</string>
+    <string name="schedule_idea_fixed_price_when">Every day</string>
+    <string name="schedule_idea_fixed_invoices_title">Remind me to send my invoices</string>
+    <string name="schedule_idea_fixed_invoices_when">Every month</string>
+    <string name="schedule_idea_fixed_competitors_title">Check my competitors\' websites for news</string>
+    <string name="schedule_idea_fixed_competitors_when">Every week</string>
+</resources>

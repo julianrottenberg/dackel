@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jar binary
+*.ttf binary
+**/vendor/** -text linguist-vendored
+*.png binary

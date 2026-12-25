@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_messages_quiet">Messages in quiet hours</string>
+    <string name="channel_summaries">Notification groups</string>
+    <string name="notify_loop_connecting">Connecting…</string>
+    <string name="notify_loop_unreachable_since">Not reachable since %1$s</string>
+    <string name="notify_loop_needs_login">Tailscale wants you to sign in again</string>
+    <string name="notif_helper_title">Helper \"%1$s\"</string>
+    <string name="notif_helper_asks">Helper \"%1$s\" asks you something</string>
+    <string name="notif_group_title">New activity in Nod</string>
+    <string name="notify_quiet_hours_title">Nod\'s quiet hours</string>
+    <string name="notify_quiet_hours_set">Set quiet hours</string>
+    <string name="notify_quiet_hours_set_desc">When they begin and end. They are kept on your server.</string>
+    <string name="notify_quiet_hours_desc">Plain messages arrive without sound or vibration in quiet hours. Approvals and questions still sound.</string>
+    <string name="notify_test_button">Test notification</string>
+    <string name="notify_test_desc">Posts one notification now so you can check sound and display.</string>
+    <string name="notify_last_checked">Nod last answered: %1$s</string>
+    <string name="notify_last_checked_never">Nod has not answered yet</string>
+    <string name="notify_test_preview">This is a test notification from Dackel.</string>
+    <string name="notif_sign_in_title">Sign in to Tailscale again</string>
+    <string name="notif_sign_in_text">Until you do, no messages, questions or approvals from Nod arrive here.</string>
+    <string name="notif_sign_in_soon_title">Tailscale sign-in runs out: %1$s</string>
+    <string name="notif_sign_in_soon_text">After that nothing from Nod arrives here until you open the app and sign in again.</string>
+    <string name="channel_locked">Hint on the lock screen</string>
+    <string name="notif_locked_title">New activity in Nod</string>
+</resources>

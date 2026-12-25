@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#F5F8F4</color>
+    <color name="widget_primary">#17443A</color>
+    <color name="widget_secondary">#526058</color>
+    <color name="widget_old">#5E6E65</color>
+    <color name="widget_waiting">#FFC53D</color>
+    <color name="widget_badge">#17443A</color>
+    <color name="widget_mark_background">#17443A</color>
+    <color name="widget_cell">#E3ECE5</color>
+    <color name="widget_on_badge">#D3E7DC</color>
+</resources>

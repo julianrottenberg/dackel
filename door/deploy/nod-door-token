@@ -1,0 +1,14 @@
+#!/bin/sh
+# Puts Nod's token, and nothing else of Nod's settings, where nod-door reads it. Run by systemd as root.
+set -eu
+umask 077
+settings=/opt/nod/deployment/self-host/.env
+out=/run/nod-door/token
+# The service owns the folder of $out and could put a link there. So root writes beside it, where only
+# root can, and moves the finished file over whatever has the name.
+new=$(mktemp /run/nod-door-token.XXXXXX)
+trap 'rm -f "$new"' EXIT
+sed -n 's/^NOD_AUTH_TOKEN=\([A-Za-z0-9_-]\{43,\}\)$/\1/p' "$settings" | tail -n 1 >"$new"
+[ -s "$new" ] || { echo "no NOD_AUTH_TOKEN in Nod's settings" >&2; exit 1; }
+chown nod-door:nod-door "$new"
+mv -fT "$new" "$out"

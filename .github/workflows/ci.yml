@@ -1,0 +1,101 @@
+# Builds the app and runs its tests. Shell steps only, so a run takes no third-party action, and
+# it holds no secret but GitHub's own read-only token, for the checkout. After the downloads,
+# builds and tests run without network (tools/offline.py; docs/app/rules.md, SUP-1 and SUP-6).
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=vendor
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      # The base image of release/Containerfile.
+      image: docker.io/library/buildpack-deps:trixie@sha256:53cc146418fe93a530d1e2dc2deac5ed5b075e3612d5e17ab3b5f6bfaade48fb
+      # tools/offline.py makes a network namespace without a way out. Ubuntu keeps that from a
+      # process without this capability; the machine is thrown away after the run.
+      options: --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+    steps:
+      - &checkout
+        name: Checkout
+        env:
+          # Read only, for this step only. A private fork cannot be fetched without it.
+          TOKEN: ${{ github.token }}
+        run: |
+          # The runner's own user made these two folders. Git refuses such a folder, and behind
+          # tools/offline.py root may not write to it either.
+          chown "$(id -u):$(id -g)" "$HOME" "$PWD"
+          git init -q .
+          git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
+            fetch -q --depth 1 "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git log --oneline -1
+      - name: Go
+        run: |
+          release/install-toolchain.sh /opt go
+          echo /opt/go/bin >> "$GITHUB_PATH"
+      - name: Vendored modules are the published ones
+        run: |
+          cd tsbridge
+          GOFLAGS=-mod=mod go mod vendor -o /tmp/vendor
+          diff -r --no-dereference /tmp/vendor vendor
+      - name: The Tailscale library
+        run: |
+          cd tsbridge
+          omit=$(cat omit-tags.txt)
+          python3 -I ../tools/offline.py go vet -tags "tstest,$omit" ./...
+          python3 -I ../tools/offline.py go test -race -count=1 -tags "tstest,$omit" ./...
+          python3 -I ../tools/offline.py go test -race -count=1 -tags "$omit" .
+      - name: The door
+        env:
+          GOFLAGS: ""
+        run: |
+          cd door
+          test -z "$(gofmt -l . | tee /dev/stderr)"
+          python3 -I ../tools/offline.py go vet ./...
+          python3 -I ../tools/offline.py go test -race -count=1 ./...
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: docker.io/library/buildpack-deps:trixie@sha256:53cc146418fe93a530d1e2dc2deac5ed5b075e3612d5e17ab3b5f6bfaade48fb
+      options: --cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+    env:
+      JAVA_HOME: /opt/jdk
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK_HOME: /opt/android-sdk/ndk/29.0.14206865
+    steps:
+      - *checkout
+      - name: Tools
+        run: |
+          release/install-toolchain.sh /opt jdk go platform build-tools ndk
+          printf '/opt/go/bin\n/opt/jdk/bin\n' >> "$GITHUB_PATH"
+      - name: Dependencies
+        # Twice: see the task in build.gradle.kts.
+        run: |
+          ./gradlew --no-daemon --console=plain --dependency-verification strict fetch
+          ./gradlew --no-daemon --console=plain --dependency-verification strict fetch
+      - name: The Tailscale library
+        run: python3 -I tools/offline.py release/build-tsbridge.sh bridge/build/tsbridge
+      - name: App, lint and tests
+        run: >-
+          python3 -I tools/offline.py ./gradlew --no-daemon --console=plain
+          --dependency-verification strict --offline assembleDebug lintDebug testDebugUnitTest
+      - name: Licence notices name everything in the APK
+        run: python3 -I tools/check_notices.py

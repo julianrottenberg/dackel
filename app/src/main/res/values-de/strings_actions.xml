@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_all">Alle Chats durchsuchen</string>
+    <string name="search_all_start">Durchsuche, was in allen deinen Chats steht.</string>
+    <string name="search_you_to">Du an %1$s</string>
+    <plurals name="search_missing">
+        <item quantity="one">%1$d Chat hat nicht geantwortet. Es kann etwas fehlen.</item>
+        <item quantity="other">%1$d Chats haben nicht geantwortet. Es kann etwas fehlen.</item>
+    </plurals>
+    <string name="actions_title">Letzte Aktionen</string>
+    <string name="actions_row">Was Nod getan hat und warum es das durfte</string>
+    <string name="actions_all">Alle</string>
+    <string name="actions_changed">Etwas getan</string>
+    <string name="actions_approved">Von dir freigegeben</string>
+    <string name="actions_failed">Probleme</string>
+    <string name="actions_none">Davon gibt es nichts.</string>
+    <string name="actions_none_yet">Unter den bisher gezeigten Einträgen ist nichts davon.</string>
+    <string name="actions_steps">Alle Schritte zeigen</string>
+    <string name="actions_more_steps">Mehr Schritte zeigen</string>
+    <string name="actions_no_steps">Nod hat dafür keine Schritte aufgezeichnet.</string>
+    <string name="actions_step_failed">Fehlgeschlagen</string>
+    <string name="notify_battery_title">Dackel ohne Pause laufen lassen</string>
+    <string name="notify_battery_text">Android kann Nachrichten zurückhalten, um Akku zu sparen. Öffne die Einstellungen der App und stell die Akkunutzung auf „Nicht eingeschränkt“.</string>
+</resources>

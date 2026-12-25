@@ -1,0 +1,20 @@
+# The image every release build runs in (docs/app/rules.md, SUP-2). CI and whoever
+# makes a release each build it themselves. It needs the network; the builds in it run without.
+#
+#   podman build -t nod-toolchain -f release/Containerfile release
+
+# buildpack-deps:trixie, 2026-12-05. It has git, curl, unzip and python3, so nothing is
+# installed from a package mirror, whose contents change.
+FROM docker.io/library/buildpack-deps:trixie@sha256:53cc146418fe93a530d1e2dc2deac5ed5b075e3612d5e17ab3b5f6bfaade48fb
+
+COPY toolchain.lock install-toolchain.sh /opt/nod-toolchain/
+RUN /opt/nod-toolchain/install-toolchain.sh /opt
+
+ENV JAVA_HOME=/opt/jdk \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_NDK_HOME=/opt/android-sdk/ndk/29.0.14206865 \
+    GOTOOLCHAIN=local \
+    GOFLAGS=-mod=vendor \
+    LC_ALL=C.UTF-8 \
+    TZ=UTC \
+    PATH=/opt/jdk/bin:/opt/go/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/build-tools/37.0.0:/opt/android-sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

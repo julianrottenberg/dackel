@@ -1,0 +1,9 @@
+# What release/install-toolchain.sh puts into the build image, one per line:
+# <name> <version> <SHA-256> <URL> (docs/app/rules.md, SUP-2).
+jdk 21.0.13.1+2 bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz
+go 1.27.5 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+cmdline-tools 17093898 c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+platform 37.2_r02 17af98ec1427a1fed9ea278184aba71e53b87eca103655602f9fc64ef11ea4d3 https://dl.google.com/android/repository/platform-37.2_r02.zip
+build-tools 37.0.0 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060 https://dl.google.com/android/repository/build-tools_r37_linux.zip
+platform-tools 37.0.4 dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8 https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip
+ndk 29.0.14206865 4abbbcdc842f3d4879206e9695d52709603e52dd68d3c1fff04b3b5e7a308ecf https://dl.google.com/android/repository/android-ndk-r29-linux.zip

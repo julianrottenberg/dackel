@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.aar
+*.keystore
+*.jks
+*.p12
+__pycache__/
+.idea/
+.DS_Store
+# A vendored module is committed whole.
+!/tsbridge/vendor/**
+# gobind output, while release/build-tsbridge.sh runs
+tsbridge/gobind/

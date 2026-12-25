@@ -1,0 +1,310 @@
+package nod.client
+
+import android.Manifest
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import nod.client.data.AppSettings
+import nod.client.logic.HelperProblem
+import nod.client.model.ModelParser
+import nod.client.model.ModelSelection
+import nod.client.model.ScheduleModel
+import nod.client.net.HttpResponse
+import nod.client.ui.HelperSetup
+import nod.client.ui.NodController
+import nod.client.ui.Route
+import nod.client.ui.SetupPage
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+/** Making, changing and deleting helpers, and choosing models, against a made-up server. */
+@RunWith(RobolectricTestRunner::class)
+class AgentsPagesTest {
+    @get:Rule(order = 0)
+    val permission = object : ExternalResource() {
+        override fun before() =
+            shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.HIDE_OVERLAY_WINDOWS)
+    }
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val nod = FakeNod()
+    private val controller by lazy { ViewModelProvider(compose.activity)[NodController::class.java] }
+    private val helpers: HelperSetup get() = controller.setup.helpers
+
+    private val keys = "00000000-0000-4000-8000-00000000c001"
+    private val router = "00000000-0000-4000-8000-00000000c002"
+    private val ada = "6f1c5c1e-2222-4222-8222-222222222222"
+    private val kim = "6f1c5c1e-3333-4333-8333-333333333333"
+
+    private val models = """
+        {"connections":[
+          {"id":"$keys","provider":"anthropic","method":"api_key","label":"","status":"connected","keyEnding":"x7Qa","models":[
+            {"id":"big","name":"Big","efforts":["low","medium","high"]},
+            {"id":"small","name":"Small","efforts":["off","low"]}]},
+          {"id":"$router","provider":"openrouter","method":"api_key","label":"","status":"connected","models":[
+            {"id":"open","name":"Open","efforts":[]}]}],
+         "selection":{"connectionId":"$keys","modelId":"big","effort":"medium"},
+         "routes":{"schedule":null},"backups":[],"light":{"connectionId":"$keys","modelId":"small","effort":"low"}}
+    """.trimIndent()
+
+    @Before
+    fun start() {
+        compose.waitForSettings(controller)
+        nod.on("GET /api/models", models)
+        act {
+            testApi = nod.api
+            settings = AppSettings(serverUrl = "https://nod.example.ts.net", token = "")
+            appState = ModelParser.parseState(
+                JSONObject(
+                    """{"bots":[{"id":"$ada","name":"Ada","job":"Plans the week","instructions":"Sundays only","status":"idle",
+                       "avatar":"clay:cat:mint","model":{"connectionId":"$keys","modelId":"big","effort":"high"}}]}""",
+                ),
+            )
+        }
+    }
+
+    private fun act(block: NodController.() -> Unit) {
+        compose.runOnUiThread { controller.block() }
+        compose.waitForIdle()
+    }
+
+    private fun wait(what: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (true) {
+            compose.waitForIdle()
+            if (compose.runOnUiThread(what)) return
+            assertTrue("it never happened", System.currentTimeMillis() < end)
+            Thread.sleep(10)
+        }
+    }
+
+    private fun openModels() {
+        act {
+            open(Route.Setup(SetupPage.MODELS))
+            helpers.models.refresh()
+        }
+        wait { helpers.models.data != null }
+    }
+
+    @Test
+    fun aNewHelperIsMadeAndThenGetsItsJob() {
+        nod.on("POST /api/bots", """{"id":"$kim","name":"Kim"}""")
+        nod.on("PATCH /api/bots/$kim", """{"id":"$kim"}""")
+        act { helpers.openHelper(null) }
+        assertEquals(Route.Setup(SetupPage.AGENT), controller.route)
+        wait { helpers.models.data != null }
+        val form = helpers.form!!
+        assertNotEquals("the new one does not take Ada's name", "Ada", form.name)
+        assertNotEquals("nor her face", "clay:cat:mint", form.avatar)
+        act {
+            form.name = "  Kim  "
+            form.job = " Waters the garden "
+            form.avatar = "clay:frog:leaf"
+            helpers.saveHelper()
+        }
+        wait { controller.route != Route.Setup(SetupPage.AGENT) }
+        val made = nod.sent("POST /api/bots").single()
+        assertEquals(setOf("name", "avatar", "model"), made.keys().asSequence().toSet())
+        assertEquals("Kim", made.getString("name"))
+        assertEquals("clay:frog:leaf", made.getString("avatar"))
+        assertEquals("Nod's own model", "big", made.getJSONObject("model").getString("modelId"))
+        val changed = nod.sent("PATCH /api/bots/$kim").single()
+        assertEquals("Waters the garden", changed.getString("job"))
+        assertEquals("", changed.getString("instructions"))
+        assertNull("the form is gone with its page", helpers.form)
+    }
+
+    @Test
+    fun aHelperWithoutJobIsMadeInOneStep() {
+        nod.on("POST /api/bots", """{"id":"$kim","name":"Kim"}""")
+        act { helpers.openHelper(null) }
+        wait { helpers.models.data != null }
+        act {
+            helpers.form!!.name = "Kim"
+            helpers.saveHelper()
+        }
+        wait { controller.route != Route.Setup(SetupPage.AGENT) }
+        assertEquals(1, nod.sent("POST /api/bots").size)
+        assertTrue(nod.sent("PATCH /api/bots/$kim").isEmpty())
+    }
+
+    @Test
+    fun changingAHelperSendsOnlyWhatChanged() {
+        nod.on("PATCH /api/bots/$ada", """{"id":"$ada"}""")
+        val bot = controller.appState!!.bots.single()
+        act { helpers.openHelper(bot) }
+        val form = helpers.form!!
+        assertEquals("Sundays only", form.instructions)
+        assertEquals(ModelSelection(keys, "big", "high"), form.model)
+        act {
+            form.instructions = "Sundays and Wednesdays"
+            form.model = ModelSelection(keys, "small", "low")
+            helpers.saveHelper()
+        }
+        wait { controller.route != Route.Setup(SetupPage.AGENT) }
+        val change = nod.sent("PATCH /api/bots/$ada").single()
+        assertEquals(setOf("instructions", "model"), change.keys().asSequence().toSet())
+        assertEquals("small", change.getJSONObject("model").getString("modelId"))
+    }
+
+    @Test
+    fun aProblemIsShownAndNothingGoesOut() {
+        act { helpers.openHelper(null) }
+        wait { helpers.models.data != null }
+        val before = nod.requests.size
+        act {
+            helpers.form!!.name = "ada"
+            helpers.saveHelper()
+        }
+        assertEquals(HelperProblem.NAME_TAKEN, helpers.form!!.problem)
+        assertEquals(Route.Setup(SetupPage.AGENT), controller.route)
+        assertEquals(before, nod.requests.size)
+    }
+
+    @Test
+    fun nodsRefusalStaysOnThePage() {
+        nod.on("PATCH /api/bots/$ada", """{"error":"Pick another name."}""", 409)
+        act { helpers.openHelper(controller.appState!!.bots.single()) }
+        act {
+            helpers.form!!.name = "Ada Two"
+            helpers.saveHelper()
+        }
+        wait { helpers.form?.error != null }
+        assertEquals("Pick another name.", helpers.form!!.error)
+        assertFalse(helpers.form!!.saving)
+        assertEquals(Route.Setup(SetupPage.AGENT), controller.route)
+    }
+
+    @Test
+    fun aHelperMadeWithoutItsJobGetsTheJobOnTheNextSave() {
+        nod.on("POST /api/bots", """{"id":"$kim","name":"Kim"}""")
+        nod.on("PATCH /api/bots/$kim", """{"error":"Not now."}""", 400)
+        act { helpers.openHelper(null) }
+        wait { helpers.models.data != null }
+        val form = helpers.form!!
+        act {
+            form.name = "Kim"
+            form.job = "Waters the garden"
+            helpers.saveHelper()
+        }
+        wait { form.error != null && !form.saving }
+        assertEquals(Route.Setup(SetupPage.AGENT), controller.route)
+        assertEquals("the form now changes the helper Nod made", kim, form.bot?.id)
+        nod.on("PATCH /api/bots/$kim", """{"id":"$kim"}""")
+        act { helpers.saveHelper() }
+        wait { controller.route != Route.Setup(SetupPage.AGENT) }
+        assertEquals("Nod made it only once", 1, nod.sent("POST /api/bots").size)
+        val last = nod.sent("PATCH /api/bots/$kim").last()
+        assertEquals("Waters the garden", last.getString("job"))
+        assertFalse("its name stays", last.has("name"))
+    }
+
+    @Test
+    fun deletingAHelperClosesItsPage() {
+        nod.on("DELETE /api/bots/$ada", """{"ok":true}""")
+        val bot = controller.appState!!.bots.single()
+        act {
+            open(Route.Setup(SetupPage.AGENTS))
+            helpers.openHelper(bot)
+            helpers.deleteHelper(bot)
+        }
+        wait { controller.route == Route.Setup(SetupPage.AGENTS) }
+        assertEquals(1, nod.requests.count { it.method == "DELETE" && it.path == "/api/bots/$ada" })
+        assertTrue(helpers.leaving.isEmpty())
+    }
+
+    @Test
+    fun choosingModelsSendsTheWholeChoice() {
+        nod.on("PUT /api/models/selection", models)
+        nod.on("PUT /api/models/routes", models)
+        // Nod answers with what it now keeps.
+        nod.on("PUT /api/models/backups") { request ->
+            val kept = JSONObject(String(request.body!!)).getJSONArray("backups")
+            HttpResponse(200, emptyMap(), JSONObject(models).put("backups", kept).toString())
+        }
+        openModels()
+        act { helpers.chooseModel(ModelSelection(router, "open", "medium")) }
+        wait { nod.sent("PUT /api/models/selection").isNotEmpty() }
+        assertEquals("open", nod.sent("PUT /api/models/selection").single().getString("modelId"))
+        act { helpers.chooseSchedule(ScheduleModel.Light) }
+        wait { nod.sent("PUT /api/models/routes").isNotEmpty() }
+        assertEquals("light", nod.sent("PUT /api/models/routes").single().getString("route"))
+        wait { "schedule" !in helpers.models.busy }
+        for (each in listOf("big", "small", "open", "big")) {
+            val connection = if (each == "open") router else keys
+            act { helpers.addBackup(ModelSelection(connection, each, "low")) }
+            wait { "backups" !in helpers.models.busy }
+        }
+        val last = nod.sent("PUT /api/models/backups")
+        assertEquals("the same model is not added twice", 3, last.size)
+        assertEquals(3, last.last().getJSONArray("backups").length())
+    }
+
+    @Test
+    fun aKeyIsCheckedByNodAndThenForgotten() {
+        nod.on("POST /api/models/keys", """{"error":"The provider refused the key."}""", 400)
+        openModels()
+        act { helpers.openKey() }
+        val form = helpers.keyForm!!
+        act {
+            form.provider = "openai"
+            form.key = "sk-made-up-key"
+            helpers.saveKey()
+        }
+        wait { form.error != null }
+        assertEquals("The provider refused the key.", form.error)
+        assertEquals("the owner can fix it", "sk-made-up-key", form.key)
+        nod.on("POST /api/models/keys", models)
+        act { helpers.saveKey() }
+        wait { controller.route == Route.Setup(SetupPage.MODELS) }
+        assertEquals("", form.key)
+        assertNull(helpers.keyForm)
+        val sent = nod.sent("POST /api/models/keys").last()
+        assertEquals("openai", sent.getString("provider"))
+        assertEquals("sk-made-up-key", sent.getString("key"))
+    }
+
+    @Test
+    fun aKeyIsGoneWhenItsPageIsLeft() {
+        openModels()
+        act { helpers.openKey() }
+        val form = helpers.keyForm!!
+        act {
+            form.provider = "openai"
+            form.key = "sk-made-up-key"
+            back()
+        }
+        assertEquals("", form.key)
+        assertNull(helpers.keyForm)
+        assertTrue(nod.sent("POST /api/models/keys").isEmpty())
+    }
+
+    @Test
+    fun aShortKeyIsNotSent() {
+        openModels()
+        act { helpers.openKey() }
+        act {
+            helpers.keyForm!!.provider = "openai"
+            helpers.keyForm!!.key = "short"
+            helpers.saveKey()
+        }
+        assertTrue(nod.sent("POST /api/models/keys").isEmpty())
+        assertNotNull(helpers.keyForm)
+    }
+
+    private fun assertNotEquals(message: String, unexpected: Any?, actual: Any?) =
+        org.junit.Assert.assertNotEquals(message, unexpected, actual)
+}

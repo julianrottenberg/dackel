@@ -1,0 +1,4 @@
+# Tools that only CI runs, and that go into no release: module, version, and the sum that
+# go.sum would hold for it. CI compares the sum before it builds the tool.
+golang.org/x/vuln v1.11.0 h1:iRXbH7VKDQgmgSut6EX60AYCaBK9i5DWWe7jpwj7QWw=
+github.com/google/osv-scanner/v2 v2.7.1 h1:U7tpL4Gjajxb/laKd9Is1YswSZVu/mbLhReVlUpi57g=

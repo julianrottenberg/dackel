@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_model">Modell</string>
+    <string name="schedule_model_as_usual">Wie sonst auch</string>
+    <string name="schedule_saved_model">Der Zeitplan wurde gespeichert, aber sein Modell nicht.</string>
+    <string name="schedule_model_old">Dieser Nod kann einem einzelnen Zeitplan noch kein eigenes Modell geben.</string>
+    <string name="schedule_saved_model_old">Der Zeitplan wurde gespeichert, aber dieser Nod kann ihm noch kein eigenes Modell geben.</string>
+    <string name="schedule_ideas">Vorschläge</string>
+    <string name="schedule_idea_private">Liest Privates</string>
+    <string name="schedule_idea_prompt">Hilf mir, das zu planen: %1$s, %2$s. Frag mich einzeln nach allem, was du brauchst.</string>
+    <string name="schedule_idea_prompt_no_when">Hilf mir, das zu planen: %1$s. Frag mich einzeln nach allem, was du brauchst.</string>
+    <string name="schedule_idea_fixed_plan_title">Erinnere mich daran, meine Woche zu planen</string>
+    <string name="schedule_idea_fixed_plan_when">Freitags</string>
+    <string name="schedule_idea_fixed_recap_title">Fass zusammen, was wir diese Woche geschafft haben</string>
+    <string name="schedule_idea_fixed_recap_when">Freitags</string>
+    <string name="schedule_idea_fixed_news_title">Schick mir eine kurze Nachrichtenübersicht zu meiner Branche</string>
+    <string name="schedule_idea_fixed_news_when">Wochentags</string>
+    <string name="schedule_idea_fixed_price_title">Behalte den Preis eines Produkts im Auge und sag mir, wenn er fällt</string>
+    <string name="schedule_idea_fixed_price_when">Jeden Tag</string>
+    <string name="schedule_idea_fixed_invoices_title">Erinnere mich daran, meine Rechnungen zu verschicken</string>
+    <string name="schedule_idea_fixed_invoices_when">Jeden Monat</string>
+    <string name="schedule_idea_fixed_competitors_title">Schau auf den Websites meiner Wettbewerber nach Neuigkeiten</string>
+    <string name="schedule_idea_fixed_competitors_when">Jede Woche</string>
+</resources>

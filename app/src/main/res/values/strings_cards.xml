@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cards, links and chat -->
+    <string name="own_page_computer_only">This page of Nod exists only on the computer.</string>
+    <string name="approval_reason_unrequested">Your messages and rules don\'t cover this</string>
+    <string name="approval_reason_rule">One of your rules asks first</string>
+    <string name="approval_reason_background">Your notification rule doesn\'t cover this</string>
+    <string name="approval_reason_schedule">The schedule doesn\'t cover this</string>
+    <string name="approval_reason_check_failed">The action check failed</string>
+    <string name="approval_reason_answer_rejected">The action check gave no usable answer</string>
+    <string name="approval_approve">Approve</string>
+    <string name="approval_no">No</string>
+    <string name="retry_turn_continue">Continue</string>
+
+    <string name="schedule_run_failed">The run failed</string>
+    <string name="schedule_run_ran">Ran</string>
+    <string name="schedule_run_due">Scheduled for %1$s</string>
+    <string name="schedule_run_started">Started %1$s</string>
+    <string name="schedule_run_skipped">Skipped runs</string>
+    <string name="schedule_run_skip_stopped">Nod was off or asleep</string>
+    <string name="schedule_run_skip_paused">the model was paused after failed requests</string>
+    <string name="schedule_run_skip_instruction">the saved instruction was incomplete</string>
+    <string name="schedule_run_reason">Reason</string>
+    <string name="schedule_run_next">Next run: %1$s</string>
+    <string name="schedule_run_link_server">Keep schedules running</string>
+    <string name="schedule_run_link_models">Models</string>
+    <string name="schedule_run_link_usage">Usage</string>
+
+    <string name="seats_recommended">Recommended seat: %1$s</string>
+    <string name="seats_available">free</string>
+    <string name="seats_unavailable">taken</string>
+    <string name="seats_unknown">unknown</string>
+
+    <string name="apps_connect_hint">Nod can connect these apps:</string>
+    <string name="apps_open">Open apps</string>
+    <string name="bug_report_hint">Reply \"send\" to share this summary with the Nod team, or ignore it. A diagnostic report can only be sent from Nod on your computer.</string>
+
+    <string name="flight_booked">Booked</string>
+    <string name="flight_booking_unknown">Booking status unknown</string>
+    <string name="flight_recommended">Recommended</string>
+    <string name="flight_reference">Booking reference: %1$s</string>
+    <string name="flight_terminals">Terminal %1$s → %2$s</string>
+    <string name="journey_operated_by">Operated by %1$s</string>
+    <string name="journey_connection">Layover</string>
+    <string name="journey_airport_change">Airport change</string>
+    <string name="journey_self_transfer">Self-transfer, check in again</string>
+    <string name="journey_technical_stop">Technical stop</string>
+
+    <string name="booking_alternatives">Other options</string>
+    <string name="booking_rating">Rating</string>
+    <string name="draft_from">From</string>
+
+    <string name="diagram_nodes">Parts</string>
+    <string name="diagram_edges">Connections</string>
+
+    <string name="reaction_remove">Remove reaction %1$s</string>
+
+    <string name="model_issue_title">Your model connection needs attention:</string>
+    <string name="model_use">Use %1$s</string>
+    <string name="model_open">Open models</string>
+    <string name="schedule_run_acted">It may already have done something outside Nod. Check that before you run it again.</string>
+</resources>

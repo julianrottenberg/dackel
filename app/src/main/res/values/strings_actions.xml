@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_all">Search all chats</string>
+    <string name="search_all_start">Search what was said in all your chats.</string>
+    <string name="search_you_to">You to %1$s</string>
+    <plurals name="search_missing">
+        <item quantity="one">%1$d chat gave no answer. Something may be missing.</item>
+        <item quantity="other">%1$d chats gave no answer. Something may be missing.</item>
+    </plurals>
+    <string name="actions_title">Recent actions</string>
+    <string name="actions_row">What Nod did, and why it was allowed to</string>
+    <string name="actions_all">All</string>
+    <string name="actions_changed">Did something</string>
+    <string name="actions_approved">You approved</string>
+    <string name="actions_failed">Problems</string>
+    <string name="actions_none">Nothing of this kind.</string>
+    <string name="actions_none_yet">Nothing of this kind among the entries shown so far.</string>
+    <string name="actions_steps">Show every step</string>
+    <string name="actions_more_steps">Show more steps</string>
+    <string name="actions_no_steps">Nod recorded no steps for this.</string>
+    <string name="actions_step_failed">Failed</string>
+    <string name="notify_battery_title">Let Dackel run without a break</string>
+    <string name="notify_battery_text">Android may hold messages back to save battery. Open the app\'s settings and set the battery use to \"Unrestricted\".</string>
+</resources>

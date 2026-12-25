@@ -1,0 +1,24 @@
+# Nod's server from the pinned source. The base image and its digest are those of Nod's
+# Dockerfile.workspace; pnpm's version comes from package.json, and corepack checks the npm
+# registry's signature on it. up.sh builds this; see there for the source and the labels.
+FROM docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+
+# Nod in production serves files from the web root. The tests read /api only, so it stays empty.
+ENV NODE_ENV=production NOD_WEB_ROOT=/app/web COREPACK_HOME=/opt/corepack
+# No package's install script runs, in either step: `pnpm fetch` would run them too, with the
+# network on. Nod's server needs none of them.
+ENV npm_config_ignore_scripts=true
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ patches/
+
+# The one step with network: it downloads what the lockfile names.
+RUN corepack enable && corepack install && pnpm fetch
+RUN --network=none pnpm install --offline --frozen-lockfile --prod=false
+
+COPY tsconfig.json ./
+COPY src/ src/
+RUN mkdir web
+USER node
+# As Nod's scripts/start.mjs runs it.
+CMD ["node_modules/.bin/tsx", "src/server/index.ts"]

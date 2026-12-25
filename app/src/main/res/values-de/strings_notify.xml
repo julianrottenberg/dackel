@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_messages_quiet">Nachrichten in Ruhezeiten</string>
+    <string name="channel_summaries">Gruppen von Benachrichtigungen</string>
+    <string name="notify_loop_connecting">Verbindung wird aufgebaut…</string>
+    <string name="notify_loop_unreachable_since">Nicht erreichbar seit %1$s</string>
+    <string name="notify_loop_needs_login">Tailscale verlangt eine neue Anmeldung</string>
+    <string name="notif_helper_title">Helfer „%1$s“</string>
+    <string name="notif_helper_asks">Helfer „%1$s“ fragt dich etwas</string>
+    <string name="notif_group_title">Neues in Nod</string>
+    <string name="notify_quiet_hours_title">Nods Ruhezeiten</string>
+    <string name="notify_quiet_hours_set">Ruhezeiten einstellen</string>
+    <string name="notify_quiet_hours_set_desc">Wann sie beginnen und enden. Dein Server merkt sie sich.</string>
+    <string name="notify_quiet_hours_desc">Normale Nachrichten kommen in Ruhezeiten ohne Ton und Vibration. Freigaben und Fragen kommen weiter mit Ton.</string>
+    <string name="notify_test_button">Testbenachrichtigung</string>
+    <string name="notify_test_desc">Sendet jetzt eine Testbenachrichtigung, damit du Ton und Anzeige prüfen kannst.</string>
+    <string name="notify_last_checked">Letzte Antwort von Nod: %1$s</string>
+    <string name="notify_last_checked_never">Noch keine Antwort von Nod</string>
+    <string name="notify_test_preview">Das ist eine Testbenachrichtigung von Dackel.</string>
+    <string name="notif_sign_in_title">Melde dich neu bei Tailscale an</string>
+    <string name="notif_sign_in_text">Bis dahin kommen hier keine Nachrichten, Fragen und Freigaben von Nod an.</string>
+    <string name="notif_sign_in_soon_title">Tailscale-Anmeldung läuft ab: %1$s</string>
+    <string name="notif_sign_in_soon_text">Danach kommt hier nichts mehr von Nod an, bis du die App öffnest und dich neu anmeldest.</string>
+    <string name="channel_locked">Hinweis auf dem Sperrbildschirm</string>
+    <string name="notif_locked_title">Neues in Nod</string>
+</resources>

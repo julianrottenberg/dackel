@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_title">Was Nod gemacht hat</string>
+    <string name="steps_text">Jeder Schritt hinter dieser Antwort und warum Nod ihn machen durfte.</string>
+    <string name="schedule_from_task">Regelmäßig machen</string>
+    <string name="schedule_from_task_busy">Einen Moment…</string>
+    <string name="schedule_from_task_missing">Nod hat zu dieser Aufgabe keinen Auftrag mehr. Unter Geplant kannst du den Zeitplan von Hand anlegen.</string>
+    <string name="schedule_draft_text">Das hattest du damals verlangt. Pass es so an, dass es für jede Ausführung stimmt, und wähl eine Zeit.</string>
+    <string name="schedule_draft_secrets">Nod hat Codes und andere Geheimnisse aus deinen Nachrichten weggelassen.</string>
+    <string name="schedule_draft_files">Die Dateien von damals gehören nicht zum Zeitplan. Schreib dazu, was jede Ausführung daraus braucht.</string>
+    <string name="helper_open_chat">Chat öffnen</string>
+    <string name="helper_question_gone">Diese Frage steht nicht mehr im Chat.</string>
+    <string name="tile_voice">Nod was sagen</string>
+    <string name="tile_settings">Schnelleinstellungen</string>
+    <string name="tile_add">„Nod was sagen“ hinzufügen</string>
+    <string name="tile_add_text">Runterwischen, antippen, reden. Die App geht auf und nimmt auf. Abschicken musst du selbst.</string>
+    <string name="tile_add_failed">Android hat die Kachel nicht genommen. Wisch zweimal runter, tipp auf den Stift und such „Nod was sagen“.</string>
+</resources>

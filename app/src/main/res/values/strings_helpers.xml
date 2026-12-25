@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="steps_title">What Nod did</string>
+    <string name="steps_text">Every step behind this answer, and why Nod was allowed to take it.</string>
+    <string name="schedule_from_task">Do this regularly</string>
+    <string name="schedule_from_task_busy">One moment…</string>
+    <string name="schedule_from_task_missing">Nod has no request for this task any more. You can make the schedule by hand under Scheduled.</string>
+    <string name="schedule_draft_text">This is what you asked for back then. Change it so that it fits every run, and choose when.</string>
+    <string name="schedule_draft_secrets">Nod left out codes and other secrets from your messages.</string>
+    <string name="schedule_draft_files">The files from back then are not part of the schedule. Write down what each run needs from them.</string>
+    <string name="helper_open_chat">Open chat</string>
+    <string name="helper_question_gone">This question is no longer in the chat.</string>
+    <string name="tile_voice">Tell Nod</string>
+    <string name="tile_settings">Quick settings</string>
+    <string name="tile_add">Add “Tell Nod”</string>
+    <string name="tile_add_text">Swipe down, tap, talk. The app opens and records. You still send it yourself.</string>
+    <string name="tile_add_failed">Android did not take the tile. Swipe down twice, tap the pencil and look for “Tell Nod”.</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attach_from_nod">Datei aus Nod</string>
+    <string name="attach_to_message">An eine Nachricht anhängen</string>
+    <string name="share_message">Teilen</string>
+    <string name="share_file">Teilen</string>
+    <string name="share_file_fetching">Wird geholt…</string>
+    <string name="share_file_title">Diese Datei teilen?</string>
+    <string name="share_file_text">Die App, die du gleich auswählst, bekommt eine entschlüsselte Kopie und darf sie behalten. Sie kann die Datei zehn Minuten lang lesen.</string>
+    <string name="contact_mail">Mailadresse</string>
+    <string name="contact_phone">Telefonnummer</string>
+    <string name="contact_bcc">Bcc</string>
+    <string name="contact_subject">Betreff</string>
+    <string name="contact_body">Text</string>
+    <string name="contact_write">Mail schreiben</string>
+    <string name="contact_address_only">Nur die Adresse</string>
+    <string name="contact_with_fields">Mit diesen Angaben</string>
+    <string name="contact_call">Telefon-App öffnen</string>
+    <string name="contact_copy">Kopieren</string>
+    <string name="no_app_for_this">Auf diesem Handy gibt es keine App dafür.</string>
+    <string name="open_in_maps">In Karten öffnen</string>
+    <string name="add_to_calendar">%1$s in den Kalender eintragen</string>
+    <string name="talk_start">Freihändig sprechen</string>
+    <string name="talk_listening">Sprich jetzt. Eine Pause schickt es ab.</string>
+    <string name="talk_waiting">Warte auf die Antwort</string>
+    <string name="talk_reading">Die Antwort wird vorgelesen</string>
+    <string name="talk_send_now">Jetzt senden</string>
+    <string name="talk_end">Beenden</string>
+    <string name="talk_nothing_said">Es wurde nichts gesagt. Das freihändige Sprechen ist beendet.</string>
+    <string name="talk_needs_you">Nod braucht deine Antwort auf dem Bildschirm. Das freihändige Sprechen ist beendet.</string>
+    <string name="talk_no_answer">Fünf Minuten keine Antwort. Das freihändige Sprechen ist beendet.</string>
+    <string name="channel_live">Verfolgte Aufgabe</string>
+    <string name="live_follow">In einer Benachrichtigung verfolgen</string>
+    <string name="live_unfollow">Nicht mehr verfolgen</string>
+    <string name="live_not_allowed">Erlaube zuerst Benachrichtigungen für diese App.</string>
+    <string name="live_working">Nod arbeitet an deiner Aufgabe</string>
+    <string name="live_needs_you">Deine Aufgabe wartet auf dich</string>
+    <string name="live_done">Deine Aufgabe ist fertig</string>
+    <string name="live_stopped">Deine Aufgabe wurde gestoppt</string>
+    <string name="live_step">Schritt %1$d von %2$d</string>
+    <string name="live_stop">Stoppen</string>
+    <string name="live_stop_title">Diese Aufgabe stoppen?</string>
+    <string name="assist_button">Assistenten-Taste</string>
+    <string name="assist_button_text">Wähle Dackel als digitalen Assistenten. Dann öffnet langes Drücken der Ein-/Aus-Taste eine Sprachnachricht an Nod.</string>
+    <string name="assist_failed">Android hat dafür keine Seite. Suche in den Einstellungen nach \"App für digitalen Assistenten\".</string>
+    <string name="audio_position">Wiedergabeposition</string>
+</resources>

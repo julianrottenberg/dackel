@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Shows how many things wait for you and how many tasks are open.</string>
+    <plurals name="widget_waiting">
+        <item quantity="one">waiting for you</item>
+        <item quantity="other">waiting for you</item>
+    </plurals>
+    <string name="widget_open">open tasks</string>
+    <string name="widget_not_set_up">Dackel is not set up yet</string>
+    <string name="widget_no_numbers">Nod has no numbers yet</string>
+    <string name="widget_yesterday">Yesterday</string>
+    <string name="widget_preview_waiting_label">waiting for you</string>
+    <string name="widget_preview_waiting" translatable="false">2</string>
+    <string name="widget_preview_open" translatable="false">5</string>
+    <string name="widget_a11y">Nod: %1$s, %2$s</string>
+    <plurals name="widget_a11y_waiting">
+        <item quantity="one">%d is waiting for you</item>
+        <item quantity="other">%d are waiting for you</item>
+    </plurals>
+    <plurals name="widget_a11y_open">
+        <item quantity="one">%d open task</item>
+        <item quantity="other">%d open tasks</item>
+    </plurals>
+    <string name="widget_settings">Widget</string>
+    <string name="widget_add">Add to the home screen</string>
+    <string name="widget_add_text">Shows how many things wait for you and how many tasks are open. Only numbers, no text.</string>
+    <string name="widget_add_failed">Your home screen did not take the widget. Hold a free spot on it and look for Dackel under Widgets.</string>
+    <plurals name="widget_open_tasks">
+        <item quantity="one">open task</item>
+        <item quantity="other">open tasks</item>
+    </plurals>
+</resources>
