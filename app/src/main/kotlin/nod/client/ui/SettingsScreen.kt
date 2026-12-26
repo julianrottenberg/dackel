@@ -879,7 +879,7 @@ private fun UpdateHint(controller: NodController) {
 }
 
 /** The public copy of the source. Its releases are the same files as the owner's own. */
-private const val SOURCE = "https://github.com/julianrottenberg/dackel"
+private const val SOURCE = "https://github.com/julianrottenberg/watchtide"
 
 @Composable
 private fun Licence(name: String, @RawRes file: Int) {

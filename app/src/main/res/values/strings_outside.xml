@@ -41,7 +41,7 @@
     <string name="live_stop">Stop</string>
     <string name="live_stop_title">Stop this task?</string>
     <string name="assist_button">Assistant button</string>
-    <string name="assist_button_text">Choose Dackel as the digital assistant. Holding the power button then opens a voice message to Nod.</string>
+    <string name="assist_button_text">Choose Watchtide as the digital assistant. Holding the power button then opens a voice message to Nod.</string>
     <string name="assist_failed">Android has no page for this. Look for \"Digital assistant app\" in the settings.</string>
     <string name="audio_position">Position</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Dackel</string>
+    <string name="app_name" translatable="false">Watchtide</string>
     <string name="unofficial_client">Unofficial client</string>
     <string name="version">Version %1$s</string>
 
@@ -36,8 +36,8 @@
     <string name="interval_15_note">Looks for news every 15 minutes. Uses less battery.</string>
     <string name="notifications_running">Notifications are running</string>
     <string name="notifications_off">Notifications are off</string>
-    <string name="notifications_paused">Instant alerts are paused. Open Dackel to resume them.</string>
-    <string name="notifications_permission_missing">Notification permission is missing. Allow notifications so Dackel can alert you.</string>
+    <string name="notifications_paused">Instant alerts are paused. Open Watchtide to resume them.</string>
+    <string name="notifications_permission_missing">Notification permission is missing. Allow notifications so Watchtide can alert you.</string>
     <string name="open_notification_settings">Open notification settings</string>
     <string name="save_connect">Save and connect</string>
     <string name="check_again">Check again</string>
@@ -52,13 +52,13 @@
     <string name="channel_service">Background connection to Nod</string>
     <string name="channel_messages">New messages</string>
     <string name="channel_approvals">Approval requests</string>
-    <string name="notif_service_title" translatable="false">Dackel</string>
+    <string name="notif_service_title" translatable="false">Watchtide</string>
     <string name="notif_service_text">Connected to Nod</string>
-    <string name="notif_paused_text">Instant alerts are paused. Open Dackel to resume them.</string>
+    <string name="notif_paused_text">Instant alerts are paused. Open Watchtide to resume them.</string>
     <string name="notif_message_title">New message from Nod</string>
     <string name="notif_approval_title">Nod needs your approval</string>
     <string name="notif_question_title">Nod asked you a question</string>
-    <string name="notif_generic_text">Tap to open Dackel</string>
+    <string name="notif_generic_text">Tap to open Watchtide</string>
     <string name="notification_content_label">What they show</string>
     <string name="notify_content_hidden">Nothing</string>
     <string name="notify_content_hidden_desc">Only that there is something new.</string>
@@ -214,7 +214,7 @@
     <string name="browser_row_text">Watch it or finish a login</string>
     <string name="server_row_text">Model, apps and channels</string>
     <string name="server_info_none">None</string>
-    <string name="about_text">Dackel is an unofficial app for Nod. It talks to your own Nod server, through your tailnet, and to a speech service on the internet only if you set one up. It isn\'t made or supported by n8n, the company behind Nod. Its name comes from the Wackeldackel, the nodding dachshund in the back window of German cars.</string>
+    <string name="about_text">Watchtide is an unofficial app for Nod. It talks to your own Nod server, through your tailnet, and to a speech service on the internet only if you set one up. It isn\'t made or supported by n8n, the company behind Nod. A watch is the part of a crew that stays awake while the others sleep.</string>
     <string name="licences">Licences</string>
     <string name="notify_when">When</string>
     <string name="notify_instant_desc">Stays connected in the background.</string>
@@ -250,7 +250,7 @@
     <string name="voice_message_of">Voice message, %1$s</string>
     <string name="voice_unavailable">The microphone isn\'t available right now.</string>
     <string name="voice_too_short">That was too short to send.</string>
-    <string name="voice_permission">Allow the microphone for Dackel in the phone\'s settings to record.</string>
+    <string name="voice_permission">Allow the microphone for Watchtide in the phone\'s settings to record.</string>
     <string name="audio_play">Play</string>
     <string name="audio_pause">Pause</string>
     <string name="audio_failed">Can\'t play this recording</string>
@@ -380,7 +380,7 @@
     <string name="select_text_hint">Press and hold a word, then drag the handles.</string>
     <string name="take_photo">Take photo</string>
     <string name="camera_title">Use %1$s?</string>
-    <string name="camera_text">Dackel opens %1$s (%2$s) for the photo. That app may write this one picture and nothing else. Dackel asks again only if your camera app changes.</string>
+    <string name="camera_text">Watchtide opens %1$s (%2$s) for the photo. That app may write this one picture and nothing else. Watchtide asks again only if your camera app changes.</string>
     <string name="camera_missing">No camera app could be opened on this phone.</string>
     <string name="photo_lost">The photo wasn\'t kept because the screen turned off or two minutes passed. Take it again.</string>
     <string name="photo_empty">The camera app didn\'t hand over a photo.</string>
@@ -838,8 +838,8 @@
     <string name="lock_fifteen_minutes">After 15 minutes</string>
     <string name="lock_never">Never</string>
     <string name="lock_never_text">Whoever holds your unlocked phone can read and answer everything.</string>
-    <string name="lock_note">Dackel then asks for your finger, your face or the phone\'s PIN. When the screen goes dark, it locks at once. Notifications still show what you chose for them.</string>
-    <string name="lock_needs_screen_lock">This phone has no screen lock, so Dackel can\'t lock either. Set one up in the phone\'s settings first.</string>
+    <string name="lock_note">Watchtide then asks for your finger, your face or the phone\'s PIN. When the screen goes dark, it locks at once. Notifications still show what you chose for them.</string>
+    <string name="lock_needs_screen_lock">This phone has no screen lock, so Watchtide can\'t lock either. Set one up in the phone\'s settings first.</string>
     <string name="privacy_photos_label">Photos you send</string>
     <string name="photos_unchanged">Send photos unchanged</string>
     <string name="photos_unchanged_text">While this is off, the app takes the place, the time and the camera out of a photo before Nod gets it.</string>

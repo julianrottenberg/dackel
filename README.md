@@ -1,15 +1,16 @@
-<p align="center"><img src="docs/images/dackel.svg" width="140" alt="A dachshund with a yellow collar, nodding"></p>
+<p align="center"><img src="docs/images/watchtide.svg" width="140" alt="An open eye above a wave"></p>
 
-# Dackel
+# Watchtide
 
 An unofficial Android app for [Nod](https://github.com/n8n-io/nod), n8n's open-source personal
 agent. It is a native app (Kotlin and Jetpack Compose) for a Nod you host yourself, and it reaches
 that Nod through Tailscale.
 
-**Dackel is not made, endorsed or supported by n8n or Tailscale.** "Nod" and "n8n" are named here
+**Watchtide is not made, endorsed or supported by n8n or Tailscale.** "Nod" and "n8n" are named here
 only to say what the app works with. Please don't take problems with this app to the Nod project.
 
-The name comes from the *Wackeldackel*, the nodding dachshund in the back window of German cars.
+The watch is the part of a crew that stays awake while the others sleep, which is what an agent does
+for you. Until version 0.19.0 the app was called Dackel.
 
 <p align="center">
 <img src="docs/images/chats.png" width="24%" alt="The list of chats, with two things that wait for an answer">

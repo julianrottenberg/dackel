@@ -41,7 +41,7 @@
     <string name="live_stop">Stoppen</string>
     <string name="live_stop_title">Diese Aufgabe stoppen?</string>
     <string name="assist_button">Assistenten-Taste</string>
-    <string name="assist_button_text">Wähle Dackel als digitalen Assistenten. Dann öffnet langes Drücken der Ein-/Aus-Taste eine Sprachnachricht an Nod.</string>
+    <string name="assist_button_text">Wähle Watchtide als digitalen Assistenten. Dann öffnet langes Drücken der Ein-/Aus-Taste eine Sprachnachricht an Nod.</string>
     <string name="assist_failed">Android hat dafür keine Seite. Suche in den Einstellungen nach \"App für digitalen Assistenten\".</string>
     <string name="audio_position">Wiedergabeposition</string>
 </resources>

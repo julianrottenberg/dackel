@@ -40,7 +40,7 @@ class MainActivityTest {
     @Test
     fun showsItsNameAndVersion() {
         shown("Unofficial client")
-        compose.onNodeWithText("Dackel").assertIsDisplayed()
+        compose.onNodeWithText("Watchtide").assertIsDisplayed()
         compose.onNodeWithText("Unofficial client").assertIsDisplayed()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
     }

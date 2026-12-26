@@ -8,15 +8,18 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -27,13 +30,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import nod.client.R
@@ -93,19 +96,19 @@ fun Face(
 fun NodFace(mood: FaceMood, size: Dp, modifier: Modifier = Modifier) =
     Face(FaceShape.BUBBLE, FaceTone.SUNFLOWER, mood, size, modifier)
 
-/** The app's own dachshund, as on its icon. It nods while [working], like the one in the back window of a car. */
+/** The app's own mark, as on its icon. It rises and falls like a boat on the water while the app is [working]. */
 @Composable
 fun AppFace(working: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val nod = if (working) nodding() else 0f
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(percent = 24)).background(colorResource(R.color.ic_launcher_background)),
+        contentAlignment = Alignment.Center,
+    ) {
         // A launcher icon keeps a wide margin that is of no use here.
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            modifier = Modifier.requiredSize(size * 1.9f).graphicsLayer {
-                rotationZ = nod * 9f
-                transformOrigin = TransformOrigin(0.42f, 0.68f)
-            },
+            modifier = Modifier.requiredSize(size * 1.25f).graphicsLayer { translationY = nod * this.size.height * 0.05f },
         )
     }
 }

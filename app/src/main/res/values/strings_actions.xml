@@ -19,6 +19,6 @@
     <string name="actions_more_steps">Show more steps</string>
     <string name="actions_no_steps">Nod recorded no steps for this.</string>
     <string name="actions_step_failed">Failed</string>
-    <string name="notify_battery_title">Let Dackel run without a break</string>
+    <string name="notify_battery_title">Let Watchtide run without a break</string>
     <string name="notify_battery_text">Android may hold messages back to save battery. Open the app\'s settings and set the battery use to \"Unrestricted\".</string>
 </resources>

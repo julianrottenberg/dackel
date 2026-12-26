@@ -4,7 +4,7 @@
     <string name="app_version_available">Version %1$s ist da.</string>
     <string name="app_version_get">Holen</string>
     <string name="whats_new">Neu in dieser Version</string>
-    <string name="whats_new_text">0.19.0\n\nPasst zu Nod 0.11.4.\n\nEine Nachricht von vor dem Leeren des Chats auf einem anderen Gerät rutscht nicht mehr in den frischen Chat. Die App fragt vorher.\n\nFreigaben und Fragen, die kamen, während Benachrichtigungen aus waren, erscheinen, sobald du sie wieder erlaubst.\n\nZwei Sprachnachrichten laufen nicht mehr gleichzeitig.\n\nEin Anthropic-Schlüssel mit mehreren Workspaces lässt sich hinzufügen.</string>
+    <string name="whats_new_text">0.20.0\n\nDie App heißt jetzt Watchtide und hat ein neues Icon. Watch ist die Wache an Bord, also wer aufpasst, während die anderen schlafen.\n\nDu musst nichts neu einrichten.</string>
     <string name="about_app">Über die App</string>
     <string name="source_code">Quellcode auf GitHub</string>
 

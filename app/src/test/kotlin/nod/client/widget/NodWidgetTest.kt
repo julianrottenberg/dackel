@@ -493,7 +493,7 @@ class NodWidgetTest {
         assertEquals("offene Aufgabe", one.findViewById<TextView>(R.id.widget_open_label).text.toString())
         assertEquals("Nod: 1 wartet auf dich, 1 offene Aufgabe", one.contentDescription.toString())
         val notSetUp = bind(R.layout.widget_wide, null, WidgetState.NOT_SET_UP)
-        assertEquals("Dackel ist noch nicht eingerichtet", notSetUp.findViewById<TextView>(R.id.widget_state).text.toString())
+        assertEquals("Watchtide ist noch nicht eingerichtet", notSetUp.findViewById<TextView>(R.id.widget_state).text.toString())
         val noNumbers = bind(R.layout.widget_small, null, WidgetState.NO_NUMBERS)
         assertEquals("Nod hat noch keine Zahlen", noNumbers.findViewById<TextView>(R.id.widget_state).text.toString())
     }

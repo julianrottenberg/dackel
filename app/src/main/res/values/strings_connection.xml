@@ -34,7 +34,7 @@
     <string name="files_lost">No longer attached because Android closed the app: %1$s. Attach it again if you need it.</string>
     <string name="dismiss_hint">Dismiss</string>
     <string name="keep_chats_offer">Read chats without a connection?</string>
-    <string name="keep_chats_offer_text">Dackel can keep the newest messages encrypted on this phone. This is off until you turn it on.</string>
+    <string name="keep_chats_offer_text">Watchtide can keep the newest messages encrypted on this phone. This is off until you turn it on.</string>
     <string name="keep_chats_offer_yes">Go to the setting</string>
     <string name="keep_chats_offer_no">No, thanks</string>
 </resources>

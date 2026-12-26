@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lock_screen_title">Dackel is locked</string>
+    <string name="lock_screen_title">Watchtide is locked</string>
     <string name="lock_screen_text">Unlock to see your chats.</string>
     <string name="lock_unlock">Unlock</string>
 </resources>

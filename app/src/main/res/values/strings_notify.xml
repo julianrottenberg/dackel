@@ -16,7 +16,7 @@
     <string name="notify_test_desc">Posts one notification now so you can check sound and display.</string>
     <string name="notify_last_checked">Nod last answered: %1$s</string>
     <string name="notify_last_checked_never">Nod has not answered yet</string>
-    <string name="notify_test_preview">This is a test notification from Dackel.</string>
+    <string name="notify_test_preview">This is a test notification from Watchtide.</string>
     <string name="notif_sign_in_title">Sign in to Tailscale again</string>
     <string name="notif_sign_in_text">Until you do, no messages, questions or approvals from Nod arrive here.</string>
     <string name="notif_sign_in_soon_title">Tailscale sign-in runs out: %1$s</string>

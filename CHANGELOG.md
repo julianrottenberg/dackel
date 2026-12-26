@@ -2,6 +2,12 @@
 
 What each release of the app brings for the person who uses it. The door is named where it changed.
 
+## 0.20.0 (code 21)
+
+- The app is now called Watchtide. The watch is the part of a crew that stays awake while the others sleep. It installs over the old version, and nothing has to be set up again.
+- A new icon, an open eye above a wave, also for themed icons and on the welcome, lock and About pages.
+- The public source is named Watchtide too. Links to the old address still lead there.
+
 ## 0.19.0 (code 20)
 
 New

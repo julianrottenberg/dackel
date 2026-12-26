@@ -54,8 +54,8 @@ android {
         applicationId = providers.gradleProperty("nod.applicationId").get()
         minSdk = 35
         targetSdk = 36
-        versionCode = 20
-        versionName = "0.19.0"
+        versionCode = 21
+        versionName = "0.20.0"
         // The ABIs that libgojni.so is built for. On any other the app could not start.
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }

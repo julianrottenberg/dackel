@@ -19,6 +19,6 @@
     <string name="actions_more_steps">Mehr Schritte zeigen</string>
     <string name="actions_no_steps">Nod hat dafür keine Schritte aufgezeichnet.</string>
     <string name="actions_step_failed">Fehlgeschlagen</string>
-    <string name="notify_battery_title">Dackel ohne Pause laufen lassen</string>
+    <string name="notify_battery_title">Watchtide ohne Pause laufen lassen</string>
     <string name="notify_battery_text">Android kann Nachrichten zurückhalten, um Akku zu sparen. Öffne die Einstellungen der App und stell die Akkunutzung auf „Nicht eingeschränkt“.</string>
 </resources>

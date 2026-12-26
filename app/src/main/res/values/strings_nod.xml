@@ -4,7 +4,7 @@
     <string name="app_version_available">Version %1$s is available.</string>
     <string name="app_version_get">Get it</string>
     <string name="whats_new">New in this version</string>
-    <string name="whats_new_text">0.19.0\n\nWorks with Nod 0.11.4.\n\nA message from before the chat was cleared on another device no longer slips into the fresh chat. The app asks first.\n\nApprovals and questions that came while notifications were off show up once you allow them again.\n\nTwo voice messages no longer play at the same time.\n\nAn Anthropic key with several workspaces can be added.</string>
+    <string name="whats_new_text">0.20.0\n\nThe app is now called Watchtide and has a new icon. The watch is the part of a crew that stays awake while the others sleep.\n\nNothing has to be set up again.</string>
     <string name="about_app">About the app</string>
     <string name="source_code">Source code on GitHub</string>
 

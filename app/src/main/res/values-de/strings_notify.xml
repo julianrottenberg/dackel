@@ -16,7 +16,7 @@
     <string name="notify_test_desc">Sendet jetzt eine Testbenachrichtigung, damit du Ton und Anzeige prüfen kannst.</string>
     <string name="notify_last_checked">Letzte Antwort von Nod: %1$s</string>
     <string name="notify_last_checked_never">Noch keine Antwort von Nod</string>
-    <string name="notify_test_preview">Das ist eine Testbenachrichtigung von Dackel.</string>
+    <string name="notify_test_preview">Das ist eine Testbenachrichtigung von Watchtide.</string>
     <string name="notif_sign_in_title">Melde dich neu bei Tailscale an</string>
     <string name="notif_sign_in_text">Bis dahin kommen hier keine Nachrichten, Fragen und Freigaben von Nod an.</string>
     <string name="notif_sign_in_soon_title">Tailscale-Anmeldung läuft ab: %1$s</string>

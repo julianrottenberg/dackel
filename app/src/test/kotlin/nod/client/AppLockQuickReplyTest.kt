@@ -77,7 +77,7 @@ class AppLockQuickReplyTest {
     @Test
     fun theChatLoadsOnlyAfterTheSharedUnlock() {
         val scenario = open()
-        shown("Dackel is locked")
+        shown("Watchtide is locked")
         compose.onNodeWithText("Ben, the report is ready.").assertDoesNotExist()
         assertTrue(nod.requests.isEmpty())
 
@@ -101,7 +101,7 @@ class AppLockQuickReplyTest {
     @Test
     fun backOnQuickReplyFinishesIt() {
         val scenario = open()
-        shown("Dackel is locked")
+        shown("Watchtide is locked")
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         gone(scenario)
         scenario.close()

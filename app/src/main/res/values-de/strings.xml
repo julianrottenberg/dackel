@@ -33,8 +33,8 @@
     <string name="interval_15_note">Sieht alle 15 Minuten nach. Braucht weniger Akku.</string>
     <string name="notifications_running">Benachrichtigungen sind aktiv</string>
     <string name="notifications_off">Benachrichtigungen sind aus</string>
-    <string name="notifications_paused">Sofortige Benachrichtigungen sind pausiert. Öffne Dackel, um sie fortzusetzen.</string>
-    <string name="notifications_permission_missing">Die Benachrichtigungsberechtigung fehlt. Erlaube Benachrichtigungen, damit Dackel dich erreichen kann.</string>
+    <string name="notifications_paused">Sofortige Benachrichtigungen sind pausiert. Öffne Watchtide, um sie fortzusetzen.</string>
+    <string name="notifications_permission_missing">Die Benachrichtigungsberechtigung fehlt. Erlaube Benachrichtigungen, damit Watchtide dich erreichen kann.</string>
     <string name="open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
     <string name="save_connect">Speichern und verbinden</string>
     <string name="check_again">Erneut prüfen</string>
@@ -50,11 +50,11 @@
     <string name="channel_messages">Neue Nachrichten</string>
     <string name="channel_approvals">Freigabeanfragen</string>
     <string name="notif_service_text">Mit Nod verbunden</string>
-    <string name="notif_paused_text">Sofortige Benachrichtigungen sind pausiert. Öffne Dackel, um sie fortzusetzen.</string>
+    <string name="notif_paused_text">Sofortige Benachrichtigungen sind pausiert. Öffne Watchtide, um sie fortzusetzen.</string>
     <string name="notif_message_title">Neue Nachricht von Nod</string>
     <string name="notif_approval_title">Nod braucht deine Freigabe</string>
     <string name="notif_question_title">Nod hat eine Frage</string>
-    <string name="notif_generic_text">Tippe, um Dackel zu öffnen</string>
+    <string name="notif_generic_text">Tippe, um Watchtide zu öffnen</string>
     <string name="notification_content_label">Was sie zeigen</string>
     <string name="notify_content_hidden">Nichts</string>
     <string name="notify_content_hidden_desc">Nur, dass es etwas Neues gibt.</string>
@@ -210,7 +210,7 @@
     <string name="browser_row_text">Zusehen oder eine Anmeldung abschließen</string>
     <string name="server_row_text">Modell, Apps und Kanäle</string>
     <string name="server_info_none">Keine</string>
-    <string name="about_text">Dackel ist eine inoffizielle App für Nod. Sie spricht über dein Tailnet mit deinem eigenen Nod-Server und nur dann mit einem Sprachdienst im Internet, wenn du einen einrichtest. Sie stammt nicht von n8n, der Firma hinter Nod, und wird von n8n nicht unterstützt. Der Name kommt vom Wackeldackel, der auf der Hutablage nickt.</string>
+    <string name="about_text">Watchtide ist eine inoffizielle App für Nod. Sie spricht über dein Tailnet mit deinem eigenen Nod-Server und nur dann mit einem Sprachdienst im Internet, wenn du einen einrichtest. Sie stammt nicht von n8n, der Firma hinter Nod, und wird von n8n nicht unterstützt. Watch ist die Wache an Bord, die wach bleibt, während die anderen schlafen.</string>
     <string name="licences">Lizenzen</string>
     <string name="notify_when">Wann</string>
     <string name="notify_instant_desc">Bleibt im Hintergrund verbunden.</string>
@@ -246,7 +246,7 @@
     <string name="voice_message_of">Sprachnachricht, %1$s</string>
     <string name="voice_unavailable">Das Mikrofon ist gerade nicht verfügbar.</string>
     <string name="voice_too_short">Das war zu kurz zum Senden.</string>
-    <string name="voice_permission">Erlaube Dackel das Mikrofon in den Telefoneinstellungen, um aufzunehmen.</string>
+    <string name="voice_permission">Erlaube Watchtide das Mikrofon in den Telefoneinstellungen, um aufzunehmen.</string>
     <string name="audio_play">Abspielen</string>
     <string name="audio_pause">Anhalten</string>
     <string name="audio_failed">Diese Aufnahme lässt sich nicht abspielen</string>
@@ -376,7 +376,7 @@
     <string name="select_text_hint">Halte ein Wort gedrückt und zieh dann an den Griffen.</string>
     <string name="take_photo">Foto aufnehmen</string>
     <string name="camera_title">%1$s verwenden?</string>
-    <string name="camera_text">Dackel öffnet für das Foto %1$s (%2$s). Diese App darf nur dieses eine Bild ablegen. Dackel fragt erst wieder, wenn sich deine Kamera-App ändert.</string>
+    <string name="camera_text">Watchtide öffnet für das Foto %1$s (%2$s). Diese App darf nur dieses eine Bild ablegen. Watchtide fragt erst wieder, wenn sich deine Kamera-App ändert.</string>
     <string name="camera_missing">Auf diesem Telefon ließ sich keine Kamera-App öffnen.</string>
     <string name="photo_lost">Das Foto wurde nicht behalten, weil der Bildschirm ausging oder zwei Minuten vergangen sind. Nimm es noch einmal auf.</string>
     <string name="photo_empty">Die Kamera-App hat kein Foto übergeben.</string>
@@ -834,8 +834,8 @@
     <string name="lock_fifteen_minutes">Nach 15 Minuten</string>
     <string name="lock_never">Nie</string>
     <string name="lock_never_text">Wer dein entsperrtes Telefon hat, kann alles lesen und beantworten.</string>
-    <string name="lock_note">Danach fragt Dackel nach Finger, Gesicht oder der PIN des Telefons. Geht der Bildschirm aus, sperrt die App sofort. Benachrichtigungen zeigen weiter, was du dort eingestellt hast.</string>
-    <string name="lock_needs_screen_lock">Dieses Telefon hat keine Bildschirmsperre, darum kann auch Dackel nicht sperren. Richte zuerst in den Einstellungen des Telefons eine ein.</string>
+    <string name="lock_note">Danach fragt Watchtide nach Finger, Gesicht oder der PIN des Telefons. Geht der Bildschirm aus, sperrt die App sofort. Benachrichtigungen zeigen weiter, was du dort eingestellt hast.</string>
+    <string name="lock_needs_screen_lock">Dieses Telefon hat keine Bildschirmsperre, darum kann auch Watchtide nicht sperren. Richte zuerst in den Einstellungen des Telefons eine ein.</string>
     <string name="privacy_photos_label">Fotos, die du schickst</string>
     <string name="photos_unchanged">Fotos unverändert schicken</string>
     <string name="photos_unchanged_text">Solange das aus ist, nimmt die App Aufnahmeort, Uhrzeit und Kamera aus einem Foto, bevor Nod es bekommt.</string>

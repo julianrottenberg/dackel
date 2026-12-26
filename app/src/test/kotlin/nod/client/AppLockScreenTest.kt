@@ -130,7 +130,7 @@ class AppLockScreenTest {
     private fun engage() {
         compose.runOnUiThread { appLock.screenOff() }
         compose.waitForIdle()
-        compose.onNodeWithText("Dackel is locked").assertIsDisplayed()
+        compose.onNodeWithText("Watchtide is locked").assertIsDisplayed()
     }
 
     private fun unlock() {
@@ -257,7 +257,7 @@ class AppLockScreenTest {
     private fun turn() {
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
-        compose.onNodeWithText("Dackel is locked").assertIsDisplayed()
+        compose.onNodeWithText("Watchtide is locked").assertIsDisplayed()
     }
 
     @Test
@@ -373,12 +373,12 @@ class AppLockScreenTest {
         start(after = LockAfter.NEVER)
         compose.runOnUiThread { appLock.screenOff() }
         compose.waitForIdle()
-        compose.onNodeWithText("Dackel is locked").assertDoesNotExist()
+        compose.onNodeWithText("Watchtide is locked").assertDoesNotExist()
         secure(false)
         start(deviceSecure = false)
         compose.runOnUiThread { appLock.screenOff() }
         compose.waitForIdle()
-        compose.onNodeWithText("Dackel is locked").assertDoesNotExist()
+        compose.onNodeWithText("Watchtide is locked").assertDoesNotExist()
     }
 
     @Test
@@ -444,7 +444,7 @@ class AppLockScreenTest {
         compose.runOnUiThread { RuntimeEnvironment.getApplication().sendBroadcast(Intent(Intent.ACTION_SCREEN_ON)) }
         shadowOf(Looper.getMainLooper()).idle()
         compose.waitForIdle()
-        compose.onNodeWithText("Dackel is locked").assertIsDisplayed()
+        compose.onNodeWithText("Watchtide is locked").assertIsDisplayed()
     }
 
     /** The lock engaged in the background: the old page must not be drawn for even one frame. */
@@ -471,7 +471,7 @@ class AppLockScreenTest {
         compose.waitForIdle()
         assertEquals(listOf(0f), seen)
         assertEquals(1f, content.alpha)
-        compose.onNodeWithText("Dackel is locked").assertIsDisplayed()
+        compose.onNodeWithText("Watchtide is locked").assertIsDisplayed()
     }
 
     /** A slow phone may need long for the lock page. The old one must not come back meanwhile. */
