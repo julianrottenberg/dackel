@@ -59,6 +59,7 @@ import nod.client.ui.VoiceRecorder
 import nod.client.ui.appLock
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -229,6 +230,25 @@ class ScreensTest {
                 }
             }
         }
+        // An app that reads notifications: the page names it, and says so once the owner allowed it.
+        val reader = "com.example.watch/com.example.watch.Reader"
+        val write = controller.writeSettings
+        compose.runOnUiThread { controller.writeSettings = {} }
+        android.provider.Settings.Secure.putString(compose.activity.contentResolver, "enabled_notification_listeners", reader)
+        compose.runOnUiThread { controller.setHome { it.copy(notificationContent = nod.client.data.NotificationContent.FULL_TEXT) } }
+        open(Route.Settings)
+        open(Route.Page(SettingsPage.NOTIFICATIONS))
+        compose.onNodeWithText(compose.activity.getString(R.string.notify_readers_manage)).performScrollTo()
+        shoot("$look-09b-notification-readers")
+        compose.onNodeWithText(compose.activity.getString(R.string.notify_readers_allow)).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(1, controller.settings?.trustedReaders?.size)
+        compose.onNodeWithText(compose.activity.getString(R.string.notify_readers_forget)).performScrollTo()
+        shoot("$look-09c-notification-readers-allowed")
+        compose.onNodeWithText(compose.activity.getString(R.string.notify_readers_forget)).performClick()
+        compose.waitForIdle()
+        assertEquals("taken back", 0, controller.settings?.trustedReaders?.size)
+        compose.runOnUiThread { controller.writeSettings = write }
         for (page in SetupPage.entries) {
             open(Route.Settings)
             val setup = controller.setup

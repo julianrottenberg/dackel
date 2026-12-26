@@ -68,6 +68,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -95,6 +97,7 @@ import nod.client.notify.LoopStatusText
 import nod.client.notify.NotificationPoster
 import nod.client.notify.NotificationState
 import nod.client.notify.OtherListeners
+import nod.client.notify.Reader
 import nod.client.notify.QuietPrefsStore
 import nod.client.ui.components.MainButton
 import nod.client.ui.components.AppFace
@@ -396,6 +399,8 @@ private fun NotificationsPage(controller: NodController, onNotificationsRequeste
     var loopStatus by remember { mutableStateOf(NotificationState.loopStatus(context)) }
     var quietRefused by remember { mutableStateOf(QuietPrefsStore(context).refused()) }
     var lastChecked by remember { mutableLongStateOf(NotificationState.lastCheckedAt(context)) }
+    var readers by remember { mutableStateOf(OtherListeners.readers(context)) }
+    var lockHides by remember { mutableStateOf(OtherListeners.lockScreenHides(context)) }
     LifecycleResumeEffect(controller.notificationsApplied) {
         granted = hasNotificationPermission(context)
         paused = NotificationState.isInstantPaused(context)
@@ -403,6 +408,8 @@ private fun NotificationsPage(controller: NodController, onNotificationsRequeste
         loopStatus = NotificationState.loopStatus(context)
         lastChecked = NotificationState.lastCheckedAt(context)
         quietRefused = QuietPrefsStore(context).refused()
+        readers = OtherListeners.readers(context)
+        lockHides = OtherListeners.lockScreenHides(context)
         onPauseOrDispose { }
     }
     val status = NotificationPolicy.notificationStatus(settings.notificationMode, granted, paused)
@@ -432,12 +439,15 @@ private fun NotificationsPage(controller: NodController, onNotificationsRequeste
             }
         }
     }
-    if (settings.notificationContent == NotificationContent.FULL_TEXT && remember(granted) { OtherListeners.present(context) }) {
-        Text(
-            stringResource(R.string.notify_content_listener),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    if (settings.notificationContent == NotificationContent.FULL_TEXT) {
+        ReadersPanel(readers, settings.trustedReaders, controller::trustReaders)
+        if (lockHides == true) {
+            Panel(padding = PaddingValues(vertical = 6.dp)) {
+                SettingRow(R.drawable.ic_visibility_off, stringResource(R.string.notify_lock_hides), stringResource(R.string.notify_lock_hides_text)) {
+                    openLockScreenSettings(context)
+                }
+            }
+        }
     }
     SectionLabel(stringResource(R.string.notify_actions_label))
     Panel(padding = PaddingValues(vertical = 6.dp)) {
@@ -533,6 +543,54 @@ private fun StatusPanel(status: NotificationStatus, loopStatus: LoopStatus? = nu
             MainButton(stringResource(R.string.open_notification_settings), onClick = onOpenSystem, modifier = Modifier.padding(top = 12.dp))
         }
     }
+}
+
+/** Says why the text is missing, names who reads along, and lets the owner decide. */
+@Composable
+private fun ReadersPanel(readers: List<Reader>?, trusted: Set<String>, onTrust: (Set<String>) -> Unit) {
+    val context = LocalContext.current
+    if (readers == null) {
+        Panel { Text(stringResource(R.string.notify_readers_unknown), style = MaterialTheme.typography.bodyMedium) }
+        return
+    }
+    if (readers.isEmpty()) return
+    val strangers = readers.filter { it.key !in trusted }
+    val shown = strangers.ifEmpty { readers }
+    val names = shown.joinToString(", ") { it.name }
+    if (strangers.isEmpty()) {
+        Panel {
+            Text(stringResource(R.string.notify_readers_trusted, names), style = MaterialTheme.typography.bodyMedium)
+            QuietButton(stringResource(R.string.notify_readers_forget), onClick = { onTrust(emptySet()) }, flush = true)
+        }
+    } else {
+        Panel(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+            Text(
+                stringResource(R.string.notify_readers_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.notify_readers_text, names),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            QuietButton(stringResource(R.string.notify_readers_allow), onClick = { onTrust(readers.map { it.key }.toSet()) }, flush = true)
+            QuietButton(stringResource(R.string.notify_readers_manage), onClick = { openListenerSettings(context) }, flush = true)
+        }
+    }
+}
+
+private fun openListenerSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(intent) }
+}
+
+/** Android's page with the choice for the lock screen has no public name, so where it is missing the app's own page opens. */
+private fun openLockScreenSettings(context: Context) {
+    val intent = Intent("android.settings.NOTIFICATION_SETTINGS")
+    if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(intent) }.isFailure) openSystemNotificationSettings(context)
 }
 
 private fun openSystemNotificationSettings(context: Context) {

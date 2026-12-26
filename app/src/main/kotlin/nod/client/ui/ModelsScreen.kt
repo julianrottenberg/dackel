@@ -2,6 +2,7 @@ package nod.client.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,17 +10,28 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -335,7 +347,10 @@ internal fun ModelEfforts(view: ModelsView?, selection: ModelSelection?, enabled
     }
 }
 
-/** Every connected model, by provider. Choosing one keeps the effort when the new model has it. */
+/**
+ * Every connected model, by provider, with a search and a chip for each provider, since one provider alone
+ * can offer hundreds. Choosing one keeps the effort when the new model has it.
+ */
 @Composable
 internal fun ModelPicker(
     view: ModelsView,
@@ -347,60 +362,128 @@ internal fun ModelPicker(
     ownChat: Boolean = false,
     onPick: (ModelSelection) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    EntrySheet(onClose) {
-        SheetText { Text(stringResource(R.string.model_choose), style = MaterialTheme.typography.titleLarge) }
-        if (asUsual != null && onAsUsual != null) {
-            Column(Modifier.selectableGroup()) {
+    var query by remember { mutableStateOf("") }
+    var provider by remember { mutableStateOf<String?>(null) }
+    val offered = remember(view, ownChat, leaveOut) {
+        HelperLogic.choices(view, ownChat)
+            .map { (connection, models) ->
+                connection to models.filter { model -> leaveOut.none { it.connectionId == connection.id && it.modelId == model.id } }
+            }
+            .filter { it.second.isNotEmpty() }
+    }
+    // A provider that went away while the sheet is open must not keep hiding the others.
+    val only = provider.takeIf { id -> offered.any { it.first.id == id } }
+    val found = remember(offered, query, only) { HelperLogic.findModels(offered, query, only) }
+    val list = rememberLazyListState()
+    LaunchedEffect(query, only) { list.scrollToItem(0) }
+    SearchSheet(
+        title = stringResource(R.string.model_choose),
+        hint = stringResource(R.string.model_search),
+        query = query,
+        onQuery = { query = it },
+        onClose = onClose,
+        list = list,
+        filters = {
+            if (offered.size > 1) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = chosen == null, role = Role.RadioButton) {
-                            onAsUsual()
-                            onClose()
-                        }
-                        .heightIn(min = 60.dp)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(asUsual, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    RadioButton(selected = chosen == null, onClick = null)
+                    TypeChip(stringResource(R.string.files_filter_all), only == null) { provider = null }
+                    for ((connection, _) in offered) {
+                        TypeChip(HelperLogic.providerName(connection.provider, connection.label), only == connection.id) {
+                            provider = connection.id.takeIf { it != only }
+                        }
+                    }
+                }
+            }
+        },
+    ) {
+        if (asUsual != null && onAsUsual != null && query.isBlank() && only == null) {
+            item(key = "usual") {
+                SheetChoice(asUsual, "", chosen == null) {
+                    onAsUsual()
+                    onClose()
                 }
             }
         }
-        val connections = HelperLogic.choices(view, ownChat)
-        if (connections.isEmpty()) {
-            SheetText { Text(stringResource(R.string.model_none_connected), style = MaterialTheme.typography.bodyMedium) }
-        }
-        for ((connection, models) in connections) {
-            SectionLabel(HelperLogic.providerName(connection.provider, connection.label), Modifier.padding(start = 8.dp))
-            Column(Modifier.selectableGroup()) {
-                for (model in models) {
-                    if (leaveOut.any { it.connectionId == connection.id && it.modelId == model.id }) continue
-                    val selected = chosen?.connectionId == connection.id && chosen.modelId == model.id
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = selected, role = Role.RadioButton) {
-                                onPick(ModelSelection(connection.id, model.id, HelperLogic.effortFor(model, chosen?.effort)))
-                                onClose()
-                            }
-                            .heightIn(min = 60.dp)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(model.name, style = MaterialTheme.typography.titleSmall)
-                            val line = modelFacts(model)
-                            if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                        }
-                        RadioButton(selected = selected, onClick = null)
+        if (offered.isEmpty()) {
+            val none = if (HelperLogic.choices(view, ownChat).isEmpty()) R.string.model_none_connected else R.string.model_none_left
+            item { SheetText { Text(stringResource(none), style = MaterialTheme.typography.bodyMedium) } }
+        } else if (found.isEmpty()) {
+            item {
+                SheetText {
+                    Text(stringResource(R.string.choice_none), style = MaterialTheme.typography.bodyMedium)
+                    if (only != null) {
+                        QuietButton(stringResource(R.string.model_search_everywhere), onClick = { provider = null }, flush = true)
                     }
                 }
             }
         }
+        for ((connection, models) in found) {
+            stickyHeader {
+                Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    SectionLabel(HelperLogic.providerName(connection.provider, connection.label), Modifier.padding(start = 8.dp))
+                }
+            }
+            items(models) { model ->
+                val selected = chosen?.connectionId == connection.id && chosen.modelId == model.id
+                SheetChoice(model.name, modelFacts(model), selected) {
+                    onPick(ModelSelection(connection.id, model.id, HelperLogic.effortFor(model, chosen?.effort)))
+                    onClose()
+                }
+            }
+        }
+    }
+}
+
+/** A long list to choose one entry from. The search stays in view, and the sheet keeps its height while the list gets shorter. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchSheet(
+    title: String,
+    hint: String,
+    query: String,
+    onQuery: (String) -> Unit,
+    onClose: () -> Unit,
+    list: LazyListState = rememberLazyListState(),
+    filters: @Composable () -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.fillMaxHeight(0.92f).padding(horizontal = 12.dp).imePadding()) {
+            SheetText {
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                SearchField(query, hint, onChange = { onQuery(it.take(200)) }, leading = { SearchSign() })
+                filters()
+            }
+            LazyColumn(Modifier.weight(1f).selectableGroup(), state = list, contentPadding = PaddingValues(bottom = 20.dp), content = content)
+        }
+    }
+}
+
+@Composable
+private fun SheetChoice(title: String, line: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (line.isNotBlank()) {
+                Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        RadioButton(selected = selected, onClick = null)
     }
 }
 
@@ -535,30 +618,26 @@ internal fun ModelKeyScreen(controller: NodController) {
         }
     }
     if (choosing) {
-        EntrySheet(onClose = { choosing = false }) {
-            SheetText { Text(stringResource(R.string.model_key_choose), style = MaterialTheme.typography.titleLarge) }
-            Column(Modifier.selectableGroup()) {
-                for ((id, name) in HelperLogic.keyProviders) {
-                    val selected = form.provider == id
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = selected, role = Role.RadioButton) {
-                                form.provider = id
-                                form.error = null
-                                form.forgetWorkspace()
-                                choosing = false
-                            }
-                            .heightIn(min = 52.dp)
-                            .padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        RadioButton(selected = selected, onClick = null)
-                    }
+        var query by remember { mutableStateOf("") }
+        val found = HelperLogic.findProviders(query)
+        SearchSheet(
+            title = stringResource(R.string.model_key_choose),
+            hint = stringResource(R.string.model_key_search),
+            query = query,
+            onQuery = { query = it },
+            onClose = { choosing = false },
+        ) {
+            if (found.isEmpty()) {
+                item { SheetText { Text(stringResource(R.string.choice_none), style = MaterialTheme.typography.bodyMedium) } }
+            }
+            items(found, key = { it.first }) { (id, name) ->
+                SheetChoice(name, "", form.provider == id) {
+                    form.provider = id
+                    form.error = null
+                    form.forgetWorkspace()
+                    choosing = false
                 }
             }
         }
     }
 }
-

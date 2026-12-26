@@ -2,6 +2,13 @@
 
 What each release of the app brings for the person who uses it. The door is named where it changed.
 
+## 0.21.0 (code 22)
+
+- Choosing a model has a search and a button for each provider, everywhere a model can be chosen: for Nod, scheduled work, backups, agents, schedules and tasks. The search takes names, IDs and providers, and "gpt5" finds "GPT-5".
+- The provider's name stays in view while its models scroll by.
+- The list of providers for a new key can be searched.
+- Notifications that come without the text although it is chosen: the notification settings now name the app that may read notifications on the phone, which is why the text is left out, and let you show it anyway. An app that gets this access later brings the protection back. They also say when Android hides the text on the lock screen.
+
 ## 0.20.0 (code 21)
 
 - The app is now called Watchtide. The watch is the part of a crew that stays awake while the others sleep. It installs over the old version, and nothing has to be set up again.

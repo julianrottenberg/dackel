@@ -4,7 +4,7 @@
     <string name="app_version_available">Version %1$s ist da.</string>
     <string name="app_version_get">Holen</string>
     <string name="whats_new">Neu in dieser Version</string>
-    <string name="whats_new_text">0.20.0\n\nDie App heißt jetzt Watchtide und hat ein neues Icon. Watch ist die Wache an Bord, also wer aufpasst, während die anderen schlafen.\n\nDu musst nichts neu einrichten.</string>
+    <string name="whats_new_text">0.21.0\n\nDie Modellauswahl hat jetzt eine Suche und einen Knopf für jeden Anbieter. So findest du ein Modell schnell, auch wenn ein Anbieter wie OpenCode sehr viele mitbringt.\n\nAuch die Anbieterliste für einen neuen Schlüssel lässt sich durchsuchen.\n\nFehlt in Benachrichtigungen der Text, obwohl du ihn eingestellt hast, sagen dir die Einstellungen jetzt den Grund, nennen die App, die mitlesen könnte, und du kannst den Text trotzdem zeigen lassen.</string>
     <string name="about_app">Über die App</string>
     <string name="source_code">Quellcode auf GitHub</string>
 

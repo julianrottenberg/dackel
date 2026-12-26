@@ -14,6 +14,7 @@ import javax.crypto.spec.GCMParameterSpec
 import nod.client.logic.SpeechAccount
 import nod.client.logic.SpeechApi
 import nod.client.logic.SpeechProvider
+import org.json.JSONArray
 import org.json.JSONObject
 
 enum class NotificationMode(val wire: String) {
@@ -164,6 +165,8 @@ data class AppSettings(
     val aloudAccounts: Map<SpeechProvider, SpeechAccount> = emptyMap(),
     /** A chat with unread answers opens at the first of them instead of at its end. */
     val unreadFirst: Boolean = true,
+    /** Apps that may read notifications and that the owner lets read Nod's words as well: package and signer (ACT-5). */
+    val trustedReaders: Set<String> = emptySet(),
 ) {
     /** The service that reads aloud, as far as the owner set it up. */
     val aloudAccount: SpeechAccount get() = aloudAccounts[aloudProvider] ?: SpeechAccount()
@@ -227,6 +230,7 @@ object SettingsCodec {
         .put("token", settings.token)
         .put("notificationMode", settings.notificationMode.wire)
         .put("notificationContent", settings.notificationContent.wire)
+        .put("trustedReaders", JSONArray(settings.trustedReaders.toList()))
         .put("hostname", settings.hostname)
         .put("tailscalePeerId", settings.tailscalePeerId)
         .put("tailscaleTag", settings.tailscaleTag)
@@ -300,6 +304,9 @@ object SettingsCodec {
             token = json.optString("token", ""),
             notificationMode = NotificationMode.fromWire(json.optString("notificationMode", "").ifEmpty { null }),
             notificationContent = NotificationContent.fromWire(json.optString("notificationContent", "").ifEmpty { null }),
+            trustedReaders = json.optJSONArray("trustedReaders")
+                ?.let { list -> (0 until list.length()).mapNotNull { list.optString(it).ifBlank { null } }.toSet() }
+                .orEmpty(),
             hostname = validHostname(json.optString("hostname", "").ifEmpty { null }),
             tailscalePeerId = json.optString("tailscalePeerId", ""),
             tailscaleTag = json.optBoolean("tailscaleTag", false),

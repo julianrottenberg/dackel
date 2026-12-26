@@ -122,6 +122,7 @@ import nod.client.net.WAY_REFUSED
 import nod.client.net.RawMessagePage
 import nod.client.net.TlsProxyTransport
 import nod.client.notify.SignInAlert
+import nod.client.notify.NotificationPoster
 import nod.client.notify.NotificationScheduler
 import nod.client.ts.NetworkWatch
 import nod.client.ts.TailscaleManager
@@ -960,6 +961,20 @@ class NodController(application: Application) : AndroidViewModel(application) {
                 writeSettings(updated)
                 after()
             }
+        }
+    }
+
+    /** The apps that may read Nod's words along. Whoever loses that also loses what is shown at the moment (ACT-5). */
+    fun trustReaders(keys: Set<String>) {
+        val current = settings ?: return
+        val updated = current.copy(trustedReaders = keys)
+        settings = updated
+        diskScope.launch {
+            if (!keys.containsAll(current.trustedReaders)) runCatching { NotificationPoster.takeTextAway(context) }
+            val kept = runCatching { writeSettings(updated) }.isSuccess
+            runCatching { NotificationPoster.hideFromStrangers(context) }
+            // The page must not claim a choice the next notification would not follow.
+            if (!kept) withContext(Dispatchers.Main) { settings = settings?.copy(trustedReaders = current.trustedReaders) }
         }
     }
 

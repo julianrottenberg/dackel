@@ -5,8 +5,12 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.content.pm.Signature
+import android.content.pm.SigningInfo
 import android.provider.Settings
+import nod.client.data.AppSettings
 import nod.client.data.NotificationContent
+import nod.client.data.SettingsCodec
 import nod.client.data.NotificationMode
 import nod.client.logic.NotificationDecision
 import nod.client.logic.NotificationKind
@@ -14,9 +18,11 @@ import nod.client.logic.PendingNotification
 import nod.client.logic.SeenState
 import nod.client.notify.NotificationPoster
 import nod.client.notify.NotificationScheduler
+import nod.client.notify.NodPoller
 import nod.client.notify.OtherListeners
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -24,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadow.api.Shadow
 
 /** Apps that read notifications get no words of Nod's (ACT-5). */
 @RunWith(RobolectricTestRunner::class)
@@ -98,5 +105,58 @@ class OtherListenersTest {
         assertEquals(1, manager.activeNotifications.size)
         NotificationScheduler(context).apply(NotificationMode.EVERY_15_MINUTES)
         assertEquals(0, manager.activeNotifications.size)
+    }
+
+    private fun sign(name: String, label: String, signer: String) = shadowOf(context.packageManager).installPackage(
+        PackageInfo().apply {
+            packageName = name
+            applicationInfo = ApplicationInfo().also { it.packageName = name; it.nonLocalizedLabel = label }
+            signingInfo = Shadow.newInstanceOf(SigningInfo::class.java)
+            shadowOf(signingInfo).setSignatures(arrayOf(Signature(signer.toByteArray())))
+        },
+    )
+
+    @Test
+    fun anAppTheOwnerAllowsMayReadAlongButNoOther() {
+        sign("com.example.watch", "Watch", "one")
+        listeners("com.example.watch")
+        val reader = checkNotNull(OtherListeners.readers(context)).single()
+        assertEquals("Watch (com.example.watch)", reader.name)
+        val kept = SettingsCodec.decode(SettingsCodec.encode(AppSettings(trustedReaders = setOf(reader.key))))
+        val trusted = checkNotNull(kept).trustedReaders
+        assertEquals(setOf(reader.key), trusted)
+        fun content() = NotificationPoster.allowedContent(context, NotificationContent.FULL_TEXT) { trusted }
+        assertEquals(NotificationContent.FULL_TEXT, content())
+        listeners("com.example.watch", "com.example.new")
+        assertEquals("a new one was not allowed", NotificationContent.TYPE_ONLY, content())
+        listeners("com.example.watch")
+        shadowOf(context.packageManager).removePackage("com.example.watch")
+        sign("com.example.watch", "Watch", "two")
+        assertEquals("another signer under the same name", NotificationContent.TYPE_ONLY, content())
+        assertTrue("nothing is allowed from the start", AppSettings().trustedReaders.isEmpty())
+    }
+
+    @Test
+    fun aLateReaderTakesTheTextOutOfWhatIsShown() {
+        post()
+        NotificationPoster.hideFromStrangers(context)
+        assertTrue("nobody reads along", "Dinner at eight" in words())
+        listeners("com.example.watch")
+        NotificationPoster.hideFromStrangers(context)
+        assertFalse(words(), "Dinner" in words() || "Ada" in words())
+    }
+
+    @Test
+    fun aCheckThatDoesNotReachNodStillTakesTheTextOut() {
+        post()
+        listeners("com.example.watch")
+        assertNull(NodPoller.poll(context, FakeNod().apply { on("GET /api/state", "{}", 503) }.api, 0))
+        assertFalse(words(), "Dinner" in words() || "Ada" in words())
+        manager.cancelAll()
+        listeners()
+        post()
+        listeners("com.example.watch")
+        assertNull("not even set up", NodPoller.poll(context, AppSettings(), 0))
+        assertFalse(words(), "Dinner" in words() || "Ada" in words())
     }
 }

@@ -87,6 +87,36 @@ object HelperLogic {
             .filter { it.second.isNotEmpty() }
 
     /**
+     * The [offered] models that match every word of [query], of one provider when [connectionId] names it.
+     * Signs do not count, so "gpt5" finds "GPT-5". The model's id and the provider's name count as well, also under a label of the owner's own.
+     */
+    fun findModels(
+        offered: List<Pair<ModelConnection, List<ModelChoice>>>,
+        query: String,
+        connectionId: String? = null,
+    ): List<Pair<ModelConnection, List<ModelChoice>>> {
+        val words = query.split(Regex("\\s+")).map(::plain).filter { it.isNotEmpty() }
+        return offered
+            .filter { (connection, _) -> connectionId == null || connection.id == connectionId }
+            .map { (connection, models) ->
+                val names = listOf(connection.label, providerName(connection.provider, ""), connection.provider).map(::plain)
+                connection to models.filter { model ->
+                    val fields = names + plain(model.name) + plain(model.id)
+                    words.all { word -> fields.any { word in it } }
+                }
+            }
+            .filter { it.second.isNotEmpty() }
+    }
+
+    /** The [keyProviders] whose name matches every word of [query]. */
+    fun findProviders(query: String): List<Pair<String, String>> {
+        val words = query.split(Regex("\\s+")).map(::plain).filter { it.isNotEmpty() }
+        return keyProviders.toList().filter { (id, name) -> words.all { it in plain(name) || it in plain(id) } }
+    }
+
+    private fun plain(text: String): String = text.lowercase(java.util.Locale.ROOT).filter { it.isLetterOrDigit() }
+
+    /**
      * What a new helper starts on: Nod's own model, or the text model next to it when that one speaks itself,
      * which Nod refuses for helpers. Null when neither fits, so the owner picks one.
      */

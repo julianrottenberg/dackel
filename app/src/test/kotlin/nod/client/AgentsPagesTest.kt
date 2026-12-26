@@ -1,14 +1,19 @@
 package nod.client
 
+import android.Manifest
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import nod.client.ui.theme.NodTheme
-import nod.client.ui.ModelKeyScreen
-import android.Manifest
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import nod.client.data.AppSettings
 import nod.client.logic.HelperLogic
@@ -19,9 +24,12 @@ import nod.client.model.ModelSelection
 import nod.client.model.ScheduleModel
 import nod.client.net.HttpResponse
 import nod.client.ui.HelperSetup
+import nod.client.ui.ModelKeyScreen
+import nod.client.ui.ModelPicker
 import nod.client.ui.NodController
 import nod.client.ui.Route
 import nod.client.ui.SetupPage
+import nod.client.ui.theme.NodTheme
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -398,5 +406,46 @@ class AgentsPagesTest {
         wait { form.error != null }
         act { form.forgetWorkspace() }
         assertEquals("another key has other workspaces", "", form.workspace)
+    }
+
+    /** One provider with hundreds of models must not bury the others. */
+    @Test
+    fun aLongListOfModelsIsSearchedAndFilteredByProvider() {
+        val many = (1..300).joinToString(",") { """{"id":"zen-$it","name":"Zen $it","efforts":[]}""" }
+        nod.on("GET /api/models", models.replace("""{"id":"open","name":"Open","efforts":[]}""", many))
+        openModels()
+        var picked: ModelSelection? = null
+        var closed = false
+        page { ModelPicker(helpers.models.data!!, null, onClose = { closed = true }) { picked = it } }
+        fun text(id: Int) = compose.activity.getString(id)
+        compose.onNodeWithText("Big").assertIsDisplayed()
+        compose.onNode(hasText("OpenRouter") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Big").assertDoesNotExist()
+        compose.onNodeWithText("Zen 1").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextInput("small")
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.choice_none)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.model_search_everywhere)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Small").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextReplacement("zen 287")
+        compose.waitForIdle()
+        compose.onNodeWithText("Zen 287").performClick()
+        compose.waitForIdle()
+        assertEquals("zen-287", picked?.modelId)
+        assertEquals(router, picked?.connectionId)
+        assertTrue(closed)
+    }
+
+    @Test
+    fun theSheetSaysWhenEveryModelIsTakenAndSurvivesDoubledIds() {
+        openModels()
+        val view = helpers.models.data!!
+        val all = view.connections.flatMap { connection -> connection.models.map { ModelSelection(connection.id, it.id, "") } }
+        page { ModelPicker(view, null, onClose = {}, leaveOut = all) {} }
+        compose.onNodeWithText(compose.activity.getString(R.string.model_none_left)).assertIsDisplayed()
+        page { ModelPicker(view.copy(connections = view.connections + view.connections), null, onClose = {}) {} }
+        compose.onAllNodesWithText("Big")[0].assertIsDisplayed()
     }
 }

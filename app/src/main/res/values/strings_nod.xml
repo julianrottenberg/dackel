@@ -4,7 +4,7 @@
     <string name="app_version_available">Version %1$s is available.</string>
     <string name="app_version_get">Get it</string>
     <string name="whats_new">New in this version</string>
-    <string name="whats_new_text">0.20.0\n\nThe app is now called Watchtide and has a new icon. The watch is the part of a crew that stays awake while the others sleep.\n\nNothing has to be set up again.</string>
+    <string name="whats_new_text">0.21.0\n\nThe list of models now has a search and a button for each provider. So you find a model quickly, even when a provider such as OpenCode brings very many.\n\nThe list of providers for a new key can be searched too.\n\nIf notifications come without the text although you chose it, the notification settings now say why, name the app that could read along, and let you show the text anyway.</string>
     <string name="about_app">About the app</string>
     <string name="source_code">Source code on GitHub</string>
 

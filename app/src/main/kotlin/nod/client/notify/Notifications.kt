@@ -303,9 +303,25 @@ object NotificationPoster {
         return (if (needsYou) 2_000_000 else 1_000_000) + (itemId.hashCode() and 0x7fffffff) % 900_000
     }
 
-    /** Another app that reads notifications would read Nod's words too (ACT-5). */
-    internal fun allowedContent(context: Context, chosen: NotificationContent): NotificationContent =
-        if (chosen == NotificationContent.FULL_TEXT && OtherListeners.present(context)) NotificationContent.TYPE_ONLY else chosen
+    /** Another app that reads notifications would read Nod's words too, so the owner has to allow that app first (ACT-5). */
+    internal fun allowedContent(
+        context: Context,
+        chosen: NotificationContent,
+        trusted: () -> Set<String> = { trustedReaders(context) },
+    ): NotificationContent =
+        if (chosen == NotificationContent.FULL_TEXT && strangerReads(context, trusted)) NotificationContent.TYPE_ONLY else chosen
+
+    /** The settings are read only when there is another reader at all. */
+    internal fun strangerReads(context: Context, trusted: () -> Set<String> = { trustedReaders(context) }): Boolean =
+        OtherListeners.present(context) && OtherListeners.present(context, trusted())
+
+    /** Takes the text out of what is shown when an app reads along that the owner did not allow. */
+    fun hideFromStrangers(context: Context) {
+        if (strangerReads(context)) takeTextAway(context)
+    }
+
+    private fun trustedReaders(context: Context): Set<String> =
+        runCatching { SettingsStore(context).load() }.getOrNull()?.trustedReaders.orEmpty()
 
     fun postTest(context: Context): NotificationPostResult {
         val item = PendingNotification(
@@ -436,6 +452,8 @@ object NotificationPoster {
                 refused = true
             }
         }
+        // A reader may have been let in between the check and the post.
+        if (posted > 0 && content == NotificationContent.FULL_TEXT && allowedContent(context, content) != content) takeTextAway(context)
         for ((tag, chatKey) in touched) reconcileGroup(context, manager, tag, chatKey)
         if (posted > 0 && content == NotificationContent.HIDDEN) LockedHint.show(context)
         return NotificationPostResult(posted, permissionMissing = refused)
@@ -553,6 +571,10 @@ object NotificationPoster {
         for (each in active) {
             // Only what may carry words has a public version, and that one says the kind.
             val plain = each.notification.publicVersion ?: continue
+            val same = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).all {
+                "${each.notification.extras.getCharSequence(it)}" == "${plain.extras.getCharSequence(it)}"
+            }
+            if (same) continue
             val bare = Notification.Builder.recoverBuilder(context, each.notification)
                 .setContentTitle(plain.extras.getCharSequence(Notification.EXTRA_TITLE))
                 .setContentText(plain.extras.getCharSequence(Notification.EXTRA_TEXT))
@@ -649,6 +671,8 @@ object NodPoller {
 
     /** [widgetRound] is [NodWidget.round] from before [settings] were read. */
     fun poll(context: Context, settings: AppSettings, widgetRound: Int): NotificationDecision? {
+        // Without the constant connection nothing else notices a new reader, and it must not wait for the server.
+        runCatching { NotificationPoster.hideFromStrangers(context) }
         if (!settings.isValid()) return null
         val host = settings.serverHost ?: return null
         val started = TailscaleManager.ensureStarted(context, settings)
@@ -685,6 +709,8 @@ object NodPoller {
         nowMillis: Long = System.currentTimeMillis(),
     ): NotificationDecision? = synchronized(lock) {
         val cleared = AlertStore.cleared.get()
+        // Without the constant connection nothing else notices a new reader, and it must not wait for the server.
+        runCatching { NotificationPoster.hideFromStrangers(context) }
         val state = try {
             api.state()
         } catch (_: Exception) {
@@ -827,7 +853,7 @@ class NotificationService : Service() {
     @Volatile private var session: NetCall? = null
     private val listeners = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
-            if (OtherListeners.present(this@NotificationService)) NotificationPoster.takeTextAway(this@NotificationService)
+            scope.launch { NotificationPoster.hideFromStrangers(this@NotificationService) }
         }
     }
     private val unlocked = object : BroadcastReceiver() {

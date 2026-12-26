@@ -294,4 +294,31 @@ class AgentsAndLooksTest {
         assertEquals("without a text model beside it Nod refuses it", listOf("text", "voice"), ids(ownChat = true))
         assertEquals("Text", view.connections.first().models.last().textModelName)
     }
+
+    @Test
+    fun modelsAreFoundByNameIdAndProvider() {
+        val view = AgentParser.models(
+            JSONObject(
+                """{"connections":[
+                {"id":"$keys","provider":"openai","status":"connected","models":[{"id":"gpt-5.5-mini","name":"GPT-5.5 mini","efforts":[]}]},
+                {"id":"other","provider":"opencode","label":"Work","status":"connected","models":[
+                  {"id":"gpt-5.5","name":"GPT-5.5","efforts":[]},
+                  {"id":"deepseek/v4","name":"Flash","efforts":[]}]}]}""",
+            ),
+        )
+        val offered = HelperLogic.choices(view)
+        fun ids(query: String, provider: String? = null) =
+            HelperLogic.findModels(offered, query, provider).flatMap { (_, models) -> models.map { it.id } }
+        assertEquals(listOf("gpt-5.5-mini", "gpt-5.5", "deepseek/v4"), ids("  "))
+        assertEquals("signs and case do not count", listOf("gpt-5.5-mini", "gpt-5.5"), ids("gpt55"))
+        assertEquals("words in any order", listOf("gpt-5.5-mini"), ids("mini GPT"))
+        assertEquals("by its id", listOf("deepseek/v4"), ids("deepseek"))
+        assertEquals("by its provider", listOf("gpt-5.5"), ids("open code gpt"))
+        assertEquals("by the full name of its provider", listOf("gpt-5.5", "deepseek/v4"), ids("zen"))
+        assertEquals("by its label", listOf("gpt-5.5", "deepseek/v4"), ids("work"))
+        assertEquals(listOf("gpt-5.5"), ids("gpt", "other"))
+        assertEquals(emptyList<String>(), ids("deepseek", keys))
+        assertEquals(listOf("moonshotai", "moonshotai-cn"), HelperLogic.findProviders("moonshot").map { it.first })
+        assertEquals(HelperLogic.keyProviders.size, HelperLogic.findProviders("").size)
+    }
 }
